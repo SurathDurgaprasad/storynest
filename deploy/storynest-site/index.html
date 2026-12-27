@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StoryNest storybooks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Baloo+Tammudu+2:wght@500;700;800&family=Hind:wght@400;500;600&family=Hind+Guntur:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#home" aria-label="StoryNest home">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="22" r="15" fill="#FFF1BD"/><path d="M6 34 Q24 46 42 34" stroke="#E84A7F" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M10 38 Q24 30 38 38" stroke="#E84A7F" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/></svg>
+    <span>StoryNest</span>
+  </a>
+  <nav aria-label="Sections">
+    <a href="#sample">Sample book</a>
+    <a href="#make">Make a book</a>
+    <a href="#pricing">Prices</a>
+    <a href="#privacy">Privacy</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero" id="home">
+  <div class="hero-in">
+    <div class="hero-copy">
+      <h1 id="heroTitle">Tonight, Tanvi saves the moon.</h1>
+      <p class="lede">A bedtime picture book with your child as the hero, written in English, Telugu or Hindi and drawn around what they love.</p>
+      <label class="hero-field" for="heroName">Your child’s first name</label>
+      <div class="hero-row">
+        <input id="heroName" type="text" autocomplete="off" spellcheck="false" maxlength="20" placeholder="Tanvi">
+        <a class="btn pink" href="#make" id="heroGo">Make this book</a>
+      </div>
+      <p class="hero-small">First name only. No photos, no surnames.</p>
+    </div>
+    <div class="hero-book">
+      <div class="book3d"><div class="pg cover lang-en" id="heroCover"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="sample">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="readerTitle">Read the sample book</h2>
+      <div class="seg" role="radiogroup" aria-label="Sample language" id="sampleLang">
+        <button type="button" role="radio" aria-checked="true" data-lang="en">English</button>
+        <button type="button" role="radio" aria-checked="false" data-lang="te" class="te">తెలుగు</button>
+        <button type="button" role="radio" aria-checked="false" data-lang="hi" class="hi">हिंदी</button>
+      </div>
+    </div>
+    <p class="note" id="readerNote">Made for Tanvi, a fictional child who loves the stars and singing. Every page is drawn by StoryNest.</p>
+    <div class="reader">
+      <div class="pages" id="pages" tabindex="0" aria-label="Book pages, use the arrow keys to turn"></div>
+      <div class="reader-bar">
+        <button type="button" class="btn ghost" id="prev" aria-label="Previous page">Previous</button>
+        <span id="pageCount" aria-live="polite">Cover</span>
+        <button type="button" class="btn ghost" id="next" aria-label="Next page">Next</button>
+        <button type="button" class="btn ghost" id="backSample" hidden>Show the sample again</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="make" id="make">
+  <div class="wrap make-grid">
+    <form id="orderForm" novalidate>
+      <h2>Make a book</h2>
+      <p class="note">It takes about a minute. You see every page before anything is ordered.</p>
+
+      <fieldset>
+        <legend>Who is the hero?</legend>
+        <div class="f">
+          <label for="name">First name</label>
+          <input id="name" name="name" type="text" maxlength="20" autocomplete="off" spellcheck="false" aria-describedby="nameErr" required>
+          <p class="err" id="nameErr"></p>
+        </div>
+        <div class="f">
+          <span class="lbl" id="langLbl">Book language</span>
+          <div class="seg wide" role="radiogroup" aria-labelledby="langLbl" id="langSeg">
+            <label><input type="radio" name="lang" id="lang-en" value="en" checked><span>English</span></label>
+            <label><input type="radio" name="lang" id="lang-te" value="te"><span class="te">తెలుగు</span></label>
+            <label><input type="radio" name="lang" id="lang-hi" value="hi"><span class="hi">हिंदी</span></label>
+          </div>
+        </div>
+        <div class="f" id="nativeWrap" hidden>
+          <label for="nameNative" id="nativeLbl">Name in Telugu script</label>
+          <input id="nameNative" name="nameNative" type="text" maxlength="20" autocomplete="off" spellcheck="false" aria-describedby="nativeErr nativeHint">
+          <p class="hint" id="nativeHint">Write it the way the family writes it, for example తన్వి.</p>
+          <p class="err" id="nativeErr"></p>
+        </div>
+        <div class="f">
+          <span class="lbl" id="proLbl">In the story, call your child</span>
+          <div class="seg wide" role="radiogroup" aria-labelledby="proLbl">
+            <label><input type="radio" name="pronoun" id="pro-she" value="she" checked><span>she</span></label>
+            <label><input type="radio" name="pronoun" id="pro-he" value="he"><span>he</span></label>
+          </div>
+          <p class="hint">Telugu and Hindi verbs change with this, so the sentences read naturally.</p>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>What do they love? Pick up to two</legend>
+        <div class="chips" id="interests"></div>
+        <p class="hint">Each choice becomes one of the two adventures on the way to the moon.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>How should the hero look?</legend>
+        <div class="f"><span class="lbl" id="skinLbl">Skin tone</span><div class="swatches" role="radiogroup" aria-labelledby="skinLbl" id="skin"></div></div>
+        <div class="f"><span class="lbl" id="hairLbl">Hair</span><div class="seg wide" role="radiogroup" aria-labelledby="hairLbl" id="hair"></div></div>
+        <div class="f"><span class="lbl" id="outLbl">Favourite colour</span><div class="swatches" role="radiogroup" aria-labelledby="outLbl" id="outfit"></div></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>A line on the first page</legend>
+        <div class="f">
+          <label for="from">With love from</label>
+          <input id="from" name="from" type="text" maxlength="40" placeholder="Amma and Nanna" autocomplete="off">
+        </div>
+      </fieldset>
+
+      <div class="actions">
+        <button type="submit" class="btn pink big">Preview my book</button>
+      </div>
+
+      <details class="brief">
+        <summary>What the story writer receives</summary>
+        <p>When StoryNest uses Claude to write a fresh story, this is all it is sent. No surname, age, photo, school or address.</p>
+        <pre id="briefOut"></pre>
+      </details>
+    </form>
+
+    <aside class="side">
+      <div class="mini"><div class="pg cover lang-en" id="miniCover"></div></div>
+      <div id="orderBox" class="order" hidden>
+        <h3>Choose how you want it</h3>
+        <div class="pkg-list" id="pkgPick" role="radiogroup" aria-label="Package"></div>
+        <button type="button" class="btn pink big" id="requestBtn">Request this book</button>
+        <p class="hint">This is a demo. No payment is taken and nothing is sent.</p>
+      </div>
+      <div id="thanks" class="order done" hidden tabindex="-1">
+        <h3>Book requested</h3>
+        <p id="thanksText"></p>
+        <p class="hint">In the live shop, payment and a delivery email would come next. Here, nothing has left this page.</p>
+        <button type="button" class="btn ghost" id="again">Make another book</button>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="pricing" id="pricing">
+  <div class="wrap">
+    <h2>Prices</h2>
+    <p class="note">One story, four ways to have it. Only the PDF is ready in this demo.</p>
+    <div class="tiers" id="tiers"></div>
+  </div>
+</section>
+
+<section class="privacy" id="privacy">
+  <div class="wrap privacy-grid">
+    <h2>What we keep about your child</h2>
+    <ul>
+      <li><strong>A first name.</strong> That is the only personal detail in the book. We ask for no surname, birthday, school, city or photo.</li>
+      <li><strong>Interests and a drawn look.</strong> Skin tone, hair and a colour shape the illustration. They are choices from a short list, not a description of your child.</li>
+      <li><strong>Deleted after delivery.</strong> The plan for launch is to remove each order 30 days after the book is delivered. Your copy of the PDF is yours.</li>
+      <li><strong>Never used to train AI.</strong> When Claude writes a story, it is sent only the brief shown in the form, through the Claude API, which does not train on business customers’ data by default.</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>StoryNest demo. The story, characters and every illustration are original. Telugu and Hindi text is awaiting a native speaker’s proofread.</p>
+  </div>
+</footer>
+
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
