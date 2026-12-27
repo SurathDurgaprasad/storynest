@@ -1,0 +1,86 @@
+# Testing storynest
+
+## How to run
+
+```powershell
+npm install
+npm test
+```
+
+`npm test` runs `node --test --test-reporter=spec "test/**/*.test.js"` (Node's
+built-in test runner, no extra framework). The PDF, shaping and server tests
+launch Playwright's Chromium (revision 1234, pinned through `playwright@1.62.0`).
+No test makes a real network call: the Anthropic client is a fake object
+passed into the provider, the preview server listens on 127.0.0.1 with a random
+port, and PDF rendering aborts every network request.
+
+## What is covered
+
+| File | Tests | Covers |
+| --- | --- | --- |
+| `test/sanitize.test.js` | 19 | valid input, whitespace and Unicode (Telugu/Devanagari names), apostrophe and hyphen allowed, markup and template characters rejected (`<b>`, `<script>`, `&`, `"`, `{{ }}`, `/`, backtick), empty/over-long names and towns, digits-only and control characters, age 2 to 10 whole numbers only, fixed option sets, case-insensitivity, default town |
+| `test/story.test.js` | 17 | exactly 10 pages + cover for every theme x language x pronoun (27 books), templates exist for all 3 languages, the name on the cover and on at least 6 pages, no unresolved tokens for every animal, town/animal/colour used, **pronoun consistency** in English (forbidden and required pronouns, plural verbs for "they"), Telugu and Hindi (pronoun words and every `{p:...}` verb branch), unsafe-word list over every theme x animal x colour, page length, determinism, draft flag, default template provider, bad input rejected |
+| `test/art.test.js` | 9 | the validator rejects malformed XML (sanity check), **every scene x pose x animal SVG is well-formed XML** (fast-xml-validator) with an `<svg>` root, namespace and viewBox, cover SVG for every animal x colour, colour accent present, six distinct animals, child figure present, no `<text>`/`<script>`/`href`, every page of every theme, same seed gives the same picture |
+| `test/render.test.js` | 9 | HTML escaping, one cover + 10 story sheets, **the name is escaped** (`D'Lima` becomes `D&#39;Lima`), markup injected into a book object is escaped, `<html lang>`, draft-translation banner shown for Telugu and Hindi only, print mode, local fonts only (Noto + Nirmala UI, no web fonts), 11 inline SVGs |
+| `test/provider.test.js` | 11 | templates by default, LLM only with `STORYNEST_PROVIDER=anthropic` **and** a key, prompt carries age, pronouns and the default model, valid LLM pages used with template scenes, fallback to templates on wrong page count, unsafe words, markup, missing name, refusal, thrown error |
+| `test/pdf.test.js` | 7 | **PDF has exactly 11 pages (cover + 10) in English, Telugu and Hindi** (checked with pdf-lib), Telugu and Hindi PDFs embed a Nirmala/Noto font, **Telugu and Devanagari conjuncts shape** (క్ష and क्ष are narrower than their parts drawn separately), all three language previews lay out 10 pages of text |
+| `test/cli-server.test.js` | 4 | CLI flag parsing, CLI writes HTML + an 11-page PDF, CLI rejects bad input with exit code 2 and writes nothing, local server: form, preview with banner and PDF link, 11-page PDF download, escaped 400 page for bad input, 404 |
+| `test/native-review.test.js` | 3 | every Telugu/Hindi string has an id and English meaning, NATIVE_REVIEW.md matches the templates exactly, every string has a row marked "needs native-speaker review" |
+
+The pronoun tests were checked against deliberate breakage: shifting the
+pronoun branch index made the Telugu, Hindi and branch tests fail, and giving
+"they" the verb "was" and possessive "his" made both English pronoun tests fail.
+Both changes were reverted.
+
+## Latest run (2026-12-27)
+
+Command: `npm test` on Windows 11, Node v24.15.0, Playwright 1.62.0 (Chromium 1234).
+
+```
+ℹ tests 79
+ℹ suites 0
+ℹ pass 79
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13136.1031
+```
+
+**79 passed, 0 failed, 0 skipped.** Exit code 0, no warnings in the output.
+
+## Manual checks done (2026-12-27)
+
+- Built the three sample books with `npm run examples` and opened the cover
+  and page screenshots (`examples/*-cover.png`, `examples/*-page2.png`).
+  Telugu and Devanagari text shape correctly in Nirmala UI, the draft banner
+  shows on the Hindi and Telugu previews, and the cover title no longer
+  overlaps the picture (fixed during this check by moving the title above the
+  art).
+- Checked with pdf-lib that each `examples/*.pdf` has 11 pages.
+- Ran the CLI by hand with a valid English book (wrote HTML + PDF) and with
+  `--name "<b>"` (rejected with a clear message and the usage text).
+- Viewed the form page at desktop width and the Telugu preview at 390 px wide.
+- Confirmed no Chromium process from storynest is left running after the
+  tests, the CLI or the examples script.
+
+## Known gaps
+
+- **Translations are unreviewed.** All 100 Telugu and Hindi strings need a
+  native speaker (see NATIVE_REVIEW.md). The tests check pronoun and verb
+  consistency mechanically, not grammar, register or naturalness.
+- Names typed in Latin script are inserted unchanged into Telugu/Hindi text;
+  there is no transliteration, and Telugu case endings attach directly to
+  the animal word.
+- The story text does not change with age; age appears on the cover and is
+  passed to the optional LLM.
+- The safety word list is English-only, so LLM-written Telugu/Hindi text is
+  only checked for length, markup, links and the child's name.
+- The real Anthropic API was not called (no key used); the provider is
+  tested with a fake client only.
+- Shaping was verified with Nirmala UI only, because Noto Sans Telugu and
+  Noto Sans Devanagari are not installed on this machine.
+- On this busy machine `browser.close()` sometimes stalled for 40 s or more
+  after `page.pdf()`. `src/pdf.js` therefore waits 8 s and then ends the
+  Chromium process tree with `taskkill`. This works, but it is a workaround.
+- No automated visual-regression test; illustrations were reviewed by eye.
