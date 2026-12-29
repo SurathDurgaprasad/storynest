@@ -1,16 +1,31 @@
-// Local-only preview server (binds to 127.0.0.1). No accounts, no storage:
-// every request regenerates the book from the query string.
+// StoryNest server. Two jobs, no accounts and no storage: every request regenerates the book.
+//
+// 1. Local form (the original tool):
 //   GET /           form
 //   GET /book?...   HTML preview
 //   GET /book.pdf?  PDF download (cover + 10 pages)
+//
+// 2. JSON API for the static story maker (web/, e.g. on GitHub Pages) when it is pointed at this
+//    server with web/config.js (apiBase). Hosted on Hugging Face Spaces (see hf-space/README.md):
+//   GET  /api/health    { ok, pdf }
+//   POST /api/book      JSON story fields -> { ok, source, pages, ai }   (Claude writes the text when the
+//                       request carries the visitor's own key in the X-Anthropic-Key header)
+//   POST /api/book.pdf  JSON story fields (+ optional pages from /api/book) -> application/pdf
+//
+// Keys: the X-Anthropic-Key header is used for that one request and then dropped. It is never logged,
+// stored or sent back. Without it the book uses the templates. A server-wide ANTHROPIC_API_KEY is used
+// only when USE_SERVER_KEY=1 (off by default), so a public demo never spends the owner's money.
+//
+// Binds to 127.0.0.1 unless HOST is set (the Docker image sets HOST=0.0.0.0, PORT=7860).
 
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { generateBook } from './story.js';
+import { generateBook, buildTemplateBook, acceptLlmPages } from './story.js';
 import { renderBookHtml, escapeHtml } from './render.js';
-import { renderPdf } from './pdf.js';
-import { selectProvider } from './providers/index.js';
+import { templateProvider } from './providers/index.js';
+import { createAnthropicProvider } from './providers/anthropic.js';
+import { validateInput } from './sanitize.js';
 import { ANIMALS, COLOURS, COLOUR_HEX, THEMES, LIMITS, DEFAULT_CITY } from './sanitize.js';
 import fs from 'node:fs';
 import { THEME_LABEL, THEME_HINT, LANG_LABEL, PRONOUN_LABEL } from './labels.js';
@@ -109,22 +124,188 @@ ${Object.keys(errors).length ? '<div class="summary" role="alert">Some answers n
 `;
 }
 
-function send(res, status, type, body) {
-  res.writeHead(status, { 'Content-Type': type, 'Connection': 'close', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'self'" });
+const PAGE_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'self'";
+const MAX_BODY = 16 * 1024;
+const MAX_PDF_JOBS = 2;
+
+// Origins allowed to call the JSON API from a browser: the GitHub Pages site and local development.
+// ALLOWED_ORIGINS (comma-separated) adds more, e.g. a fork's Pages address.
+const DEFAULT_ORIGINS = ['https://surathdurgaprasad.github.io'];
+const LOCAL_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/;
+
+export function allowedOrigin(origin, env = process.env) {
+  if (!origin) return null;
+  const extra = String(env.ALLOWED_ORIGINS || '').split(',').map((o) => o.trim()).filter(Boolean);
+  return DEFAULT_ORIGINS.includes(origin) || extra.includes(origin) || LOCAL_ORIGIN.test(origin) ? origin : null;
+}
+
+function corsHeaders(req, env) {
+  const origin = allowedOrigin(req.headers.origin, env);
+  if (!origin) return { Vary: 'Origin' };
+  return {
+    'Access-Control-Allow-Origin': origin,
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, X-Anthropic-Key',
+    'Access-Control-Expose-Headers': 'Content-Disposition',
+    'Access-Control-Max-Age': '600',
+    Vary: 'Origin',
+  };
+}
+
+function send(res, status, type, body, extra = {}) {
+  res.writeHead(status, { 'Content-Type': type, 'Connection': 'close', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': PAGE_CSP, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', ...extra });
   res.end(body);
 }
 
-export function createServer({ env = process.env } = {}) {
+const sendJson = (res, status, data, extra) => send(res, status, 'application/json; charset=utf-8', JSON.stringify(data), extra);
+
+/** The visitor's key from the X-Anthropic-Key header: '' when absent, null when present but malformed. */
+export function keyFromRequest(req) {
+  const raw = req.headers['x-anthropic-key'];
+  if (raw === undefined) return '';
+  const key = String(Array.isArray(raw) ? raw[0] : raw).trim();
+  if (!key) return '';
+  return /^[\x21-\x7E]{20,300}$/.test(key) ? key : null;
+}
+
+/**
+ * Which story writer serves this request:
+ *   visitor's key in the header -> Claude with that key, for this request only
+ *   no header + USE_SERVER_KEY=1 + ANTHROPIC_API_KEY -> Claude with the server's key (self-hosting)
+ *   otherwise -> the templates
+ */
+export function providerForRequest(key, env = process.env, { clientFactory } = {}) {
+  const model = env.STORYNEST_MODEL || undefined;
+  if (key) return createAnthropicProvider({ apiKey: key, model, clientFactory });
+  if (env.USE_SERVER_KEY === '1' && env.ANTHROPIC_API_KEY) return createAnthropicProvider({ apiKey: env.ANTHROPIC_API_KEY, model, clientFactory });
+  return templateProvider;
+}
+
+// Records why Claude did not write a book, as a short code only (never the error text, which the
+// visitor's browser does not need and which we do not want to echo).
+function watchProvider(provider) {
+  const seen = { problem: null };
+  return {
+    seen,
+    provider: {
+      id: provider.id,
+      async generatePages(input) {
+        try {
+          const pages = await provider.generatePages(input);
+          if (!pages) seen.problem = 'no_text';
+          return pages;
+        } catch (e) {
+          const status = Number(e?.status);
+          seen.problem = status === 401 || status === 403 ? 'key_refused' : status === 429 ? 'busy' : status === 400 ? 'request_refused' : 'unavailable';
+          throw e;
+        }
+      },
+    },
+  };
+}
+
+function readJson(req) {
+  return new Promise((resolve, reject) => {
+    let size = 0;
+    const chunks = [];
+    req.on('data', (c) => {
+      size += c.length;
+      if (size <= MAX_BODY) chunks.push(c); // past the limit: keep reading, keep nothing
+    });
+    req.on('end', () => {
+      if (size > MAX_BODY) return reject(Object.assign(new Error('too large'), { code: 413 }));
+      try {
+        const data = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+        if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('not an object');
+        resolve(data);
+      } catch { reject(Object.assign(new Error('bad json'), { code: 400 })); }
+    });
+    req.on('error', reject);
+  });
+}
+
+const fieldsOf = (data) => Object.fromEntries(FIELDS.map((f) => [f, data[f] === undefined || data[f] === null ? '' : String(data[f])]));
+
+async function defaultRenderPdf(html, file) {
+  const { renderPdf } = await import('./pdf.js'); // loads Playwright only when a PDF is asked for
+  return renderPdf(html, file);
+}
+
+async function pdfBytes(book, renderPdf) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'storynest-'));
+  try {
+    const tmp = path.join(dir, 'book.pdf');
+    await renderPdf(renderBookHtml(book, { mode: 'print' }), tmp);
+    return fs.readFileSync(tmp);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/**
+ * @param {{ env?: object, renderPdf?: Function, clientFactory?: Function }} opts
+ *   renderPdf and clientFactory are for tests (no Chromium, no network).
+ */
+export function createServer({ env = process.env, renderPdf = defaultRenderPdf, clientFactory } = {}) {
+  let pdfJobs = 0;
   return http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://127.0.0.1');
-    const raw = Object.fromEntries(FIELDS.map((f) => [f, url.searchParams.get(f) ?? '']));
     try {
+      if (url.pathname.startsWith('/api/')) {
+        const cors = corsHeaders(req, env);
+        if (req.method === 'OPTIONS') { res.writeHead(204, { ...cors, 'Content-Length': '0' }); return res.end(); }
+        if (url.pathname === '/api/health' && req.method === 'GET') return sendJson(res, 200, { ok: true, pdf: true }, cors);
+        if (url.pathname !== '/api/book' && url.pathname !== '/api/book.pdf') return sendJson(res, 404, { ok: false, error: 'not_found' }, cors);
+        if (req.method !== 'POST') return sendJson(res, 405, { ok: false, error: 'method_not_allowed' }, { ...cors, Allow: 'POST, OPTIONS' });
+        let data;
+        try { data = await readJson(req); } catch (e) { return sendJson(res, e.code === 413 ? 413 : 400, { ok: false, error: e.code === 413 ? 'too_large' : 'bad_json' }, cors); }
+        const raw = fieldsOf(data);
+
+        if (url.pathname === '/api/book') {
+          const key = keyFromRequest(req);
+          if (key === null) return sendJson(res, 400, { ok: false, error: 'bad_key', message: 'That Claude API key does not look right. Check it and save it again.' }, cors);
+          const chosen = providerForRequest(key, env, { clientFactory });
+          const watched = watchProvider(chosen);
+          let book;
+          try {
+            book = await generateBook(raw, { provider: watched.provider });
+          } catch (e) {
+            if (!e.errors) throw e;
+            return sendJson(res, 400, { ok: false, errors: e.errors }, cors);
+          }
+          const tried = chosen.id !== 'template';
+          const problem = tried && book.source === 'template' ? (watched.seen.problem || 'not_safe') : null;
+          return sendJson(res, 200, { ok: true, source: book.source, pages: book.pages.map((p) => p.text), ai: { tried, problem } }, cors);
+        }
+
+        // /api/book.pdf: never calls Claude. Pages written earlier by /api/book are used only if they pass
+        // the same checks as Claude's text (10 safe pages naming the child); otherwise the templates are used.
+        const v = validateInput(raw);
+        if (!v.ok) return sendJson(res, 400, { ok: false, errors: v.errors }, cors);
+        const book = buildTemplateBook(v.input);
+        const pages = Array.isArray(data.pages) ? data.pages.map((t) => (typeof t === 'string' ? t.trim() : t)) : null;
+        if (pages && acceptLlmPages(pages, v.input)) {
+          book.pages = book.pages.map((p, i) => ({ ...p, text: pages[i] }));
+          book.source = 'anthropic';
+        }
+        if (pdfJobs >= MAX_PDF_JOBS) return sendJson(res, 503, { ok: false, error: 'busy', message: 'The book printer is busy. Try again in a minute.' }, { ...cors, 'Retry-After': '30' });
+        pdfJobs++;
+        try {
+          const bytes = await pdfBytes(book, renderPdf);
+          return send(res, 200, 'application/pdf', bytes, { ...cors, 'Content-Disposition': 'attachment; filename="storynest-book.pdf"' });
+        } finally {
+          pdfJobs--;
+        }
+      }
+
+      const raw = Object.fromEntries(FIELDS.map((f) => [f, url.searchParams.get(f) ?? '']));
       if (req.method !== 'GET') return send(res, 405, 'text/plain; charset=utf-8', 'Method not allowed');
       if (url.pathname === '/') return send(res, 200, 'text/html; charset=utf-8', renderFormHtml());
       if (url.pathname === '/book' || url.pathname === '/book.pdf') {
         let book;
         try {
-          book = await generateBook(raw, { provider: selectProvider(env) });
+          // The form cannot carry a visitor's key, so it uses the templates unless USE_SERVER_KEY=1.
+          book = await generateBook(raw, { provider: providerForRequest('', env, { clientFactory }) });
         } catch (e) {
           if (!e.errors) throw e;
           return send(res, 400, 'text/html; charset=utf-8', renderFormHtml(raw, e.errors));
@@ -132,21 +313,26 @@ export function createServer({ env = process.env } = {}) {
         if (url.pathname === '/book') {
           return send(res, 200, 'text/html; charset=utf-8', renderBookHtml(book, { pdfHref: `/book.pdf?${url.searchParams}`, formHref: '/' }));
         }
-        const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'storynest-')), 'book.pdf');
-        await renderPdf(renderBookHtml(book, { mode: 'print' }), tmp);
-        const bytes = fs.readFileSync(tmp);
-        fs.rmSync(path.dirname(tmp), { recursive: true, force: true });
-        res.setHeader('Content-Disposition', 'attachment; filename="storynest-book.pdf"');
-        return send(res, 200, 'application/pdf', bytes);
+        if (pdfJobs >= MAX_PDF_JOBS) return send(res, 503, 'text/plain; charset=utf-8', 'The book printer is busy. Try again in a minute.', { 'Retry-After': '30' });
+        pdfJobs++;
+        try {
+          const bytes = await pdfBytes(book, renderPdf);
+          return send(res, 200, 'application/pdf', bytes, { 'Content-Disposition': 'attachment; filename="storynest-book.pdf"' });
+        } finally {
+          pdfJobs--;
+        }
       }
       return send(res, 404, 'text/plain; charset=utf-8', 'Not found');
-    } catch (e) {
-      return send(res, 500, 'text/plain; charset=utf-8', 'The book could not be made. Check the server log.');
+    } catch {
+      // No details: an error object could carry request data.
+      if (res.headersSent) return res.destroy();
+      return send(res, 500, 'text/plain; charset=utf-8', 'The book could not be made. Try again, or use the templates.');
     }
   });
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const port = Number(process.env.PORT) || 5178;
-  createServer().listen(port, '127.0.0.1', () => console.log(`storynest running at http://127.0.0.1:${port}/  (Ctrl+C to stop)`));
+  const host = process.env.HOST || '127.0.0.1';
+  createServer().listen(port, host, () => console.log(`storynest running at http://${host}:${port}/  (Ctrl+C to stop)`));
 }
