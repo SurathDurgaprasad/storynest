@@ -96,7 +96,7 @@ a { color: inherit; text-underline-offset: 3px; }
 }
 
 /* live cover (hero and form): the same art as the book's cover, drawn by src/art.js */
-.live { container-type: inline-size; position: relative; aspect-ratio: 1; overflow: hidden; display: flex; flex-direction: column; background: var(--cv-bg, #D7EEED); color: #1F2A63; }
+.live { container-type: inline-size; aspect-ratio: 1; overflow: hidden; display: flex; flex-direction: column; background: var(--cv-bg, #D7EEED); color: #1F2A63; }
 .live::before { content: ""; position: absolute; z-index: 3; left: 0; top: 0; bottom: 0; width: 6%; background: linear-gradient(90deg, rgba(0, 0, 0, 0.28), transparent); pointer-events: none; }
 .cv-title { flex: 0 0 auto; margin: 0; padding: 7cqw 8cqw 1cqw; font: 800 7.6cqw/1.06 var(--display); color: #1F2A63; text-wrap: balance; }
 .cv-title .cv-name { display: block; font-size: 1.55em; line-height: 0.98; color: color-mix(in srgb, var(--cv-acc, #1F9E9A) 72%, #1F2A63); overflow-wrap: anywhere; }
@@ -167,7 +167,7 @@ div[aria-invalid="true"] { outline: 2px dashed var(--bad); outline-offset: 4px; 
 
 .side { position: sticky; top: 88px; grid-column: 2; grid-row: 1; }
 .mini { display: grid; gap: 14px; justify-items: center; text-align: center; }
-.mini-cover { width: min(340px, 100%); border-radius: 4px 12px 12px 4px; box-shadow: var(--leaf), 0 16px 26px rgba(20, 24, 70, 0.25); }
+.mini-cover { position: relative; width: min(340px, 100%); border-radius: 4px 12px 12px 4px; box-shadow: var(--leaf), 0 16px 26px rgba(20, 24, 70, 0.25); }
 .mini p { margin: 0; max-width: 34ch; }
 .mini .cap { font-family: var(--display); font-weight: 800; font-size: 19px; }
 #mini-sum { color: var(--soft); }

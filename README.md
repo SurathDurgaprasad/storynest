@@ -131,12 +131,15 @@ Scenes and illustrations always come from the templates.
 
 ## Fonts
 
-All fonts are local; the HTML never loads a web font.
+All fonts are local; the HTML never loads a web font (the shop page's CSP allows only `font-src 'self'`). The rounded
+storybook faces of the redesign (Grandstander, Baloo 2, Andika) are named first and used where installed; to
+ship them to every visitor, add their font files under `web/` with `@font-face`.
 
 | Text | Font stack |
 | --- | --- |
 | English story text | Sitka Text, Sitka Small, Cambria, Georgia, serif |
-| Titles and interface | Bahnschrift, Segoe UI |
+| Titles (book) | Baloo 2 or Grandstander if installed, then Bahnschrift, Segoe UI |
+| Interface (shop page, preview chrome) | Grandstander or Baloo 2 for headings, Andika for text, if installed; then Segoe UI Variable Display / Bahnschrift and Segoe UI |
 | Telugu | Noto Sans Telugu, **Nirmala UI**, Gautami |
 | Hindi (Devanagari) | Noto Sans Devanagari, **Nirmala UI**, Mangal |
 
