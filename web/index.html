@@ -4,86 +4,254 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>StoryNest: picture books starring your child</title>
+<meta name="claude:search" content="StoryNest's shop page for personalised picture books: a cover and ten illustrated pages starring a child, their favourite animal and colour, in English, Telugu or Hindi. The first screen is a bedroom window at night with the child's book resting in a twig nest; typing a name puts it on the cover. Below are sample books, a four-step form whose preview is drawn in the browser, prices in rupees and a privacy note.">
+<meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="styles.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
+<a class="skip" href="#top">Skip to the page</a>
 <header class="top">
-  <div class="wrap bar">
-    <a class="mark" href="#top">StoryNest</a>
-    <nav><a href="#samples">Sample books</a> <a href="#make">Make a book</a> <a href="#prices">Prices</a> <a href="#privacy">Privacy</a></nav>
+  <div class="top-in">
+    <a class="brand" href="#home" aria-label="StoryNest home">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="27" cy="17" r="10" fill="#FFF3CF"/><path d="M5 28 Q24 50 43 28" fill="#9A6239"/><path d="M5 28 Q24 38 43 28 M8 33 Q24 42 40 32 M13 39 Q24 44 35 38" stroke="#C48A57" stroke-width="2.6" fill="none" stroke-linecap="round"/><rect x="15" y="20" width="16" height="12" rx="2" fill="#F290A8" transform="rotate(-8 23 26)"/></svg>
+      <span>StoryNest</span>
+    </a>
+    <nav aria-label="Sections">
+      <a href="#samples">Sample<span class="opt"> books</span></a>
+      <a href="#make">Make a book</a>
+      <a href="#prices" class="opt">Prices</a>
+      <a href="#privacy" class="opt">Privacy</a>
+    </nav>
   </div>
 </header>
 <main id="top">
-  <section class="hero wrap">
-    <h1>A picture book where your child is the hero</h1>
-    <p class="lede">Ten illustrated pages and a cover, starring your child and their favourite animal, in English, Telugu or Hindi. Every picture is drawn by StoryNest; no photos are needed.</p>
-    <p><a class="btn" href="#make">Make a preview</a></p>
-  </section>
-
-  <section id="samples" class="band" aria-labelledby="samples-h">
-    <div class="wrap">
-      <h2 id="samples-h">Sample books</h2>
-      <p>Three made-up children, one book in each language. Open a book to read every page, or download its PDF.</p>
-      <ul class="samples">
-        <li><a href="examples/en-mira-kindness.html"><img src="examples/en-mira-kindness-cover.png" alt="Cover of Mira's kindness book" width="320" height="320" loading="lazy"></a>
-          <p><b>Mira</b>, kindness, English · <a href="examples/en-mira-kindness.pdf">PDF</a></p></li>
-        <li><a href="examples/te-chandu-courage.html"><img src="examples/te-chandu-courage-cover.png" alt="Cover of Chandu's courage book in Telugu" width="320" height="320" loading="lazy"></a>
-          <p><b>Chandu</b>, courage, Telugu (draft translation) · <a href="examples/te-chandu-courage.pdf">PDF</a></p></li>
-        <li><a href="examples/hi-tara-sharing.html"><img src="examples/hi-tara-sharing-cover.png" alt="Cover of Tara's sharing book in Hindi" width="320" height="320" loading="lazy"></a>
-          <p><b>Tara</b>, sharing, Hindi (draft translation) · <a href="examples/hi-tara-sharing.pdf">PDF</a></p></li>
-      </ul>
+<section class="hero" id="home" aria-labelledby="hero-h">
+  <div class="hero-in">
+    <div class="hero-copy">
+      <h1 id="hero-h">A bedtime picture book where your child is the hero</h1>
+      <p class="lede">Ten illustrated pages and a cover, starring your child and their favourite animal, in English, Telugu or Hindi. Every picture is drawn by StoryNest; no photos are needed.</p>
+      <form class="hero-form" id="hero-form" novalidate>
+        <label for="hero-name">Type your child’s first name</label>
+        <div class="hero-row">
+          <input id="hero-name" type="text" autocomplete="off" spellcheck="false" placeholder="Mira" aria-describedby="hero-small">
+          <button class="btn rose big" type="submit">Make this book</button>
+        </div>
+      </form>
+      <p class="hero-small" id="hero-small">First name only. No photos, no surnames. <a href="#samples">Read a sample book first</a></p>
     </div>
-  </section>
 
-  <section id="make" class="wrap" aria-labelledby="make-h">
-    <h2 id="make-h">Make a book</h2>
-    <p>The preview is made here in your browser. Nothing you type leaves this page.</p>
-    <div class="summary" id="summary" role="alert" hidden>Some answers need a change before the book can be made. They are marked below.</div>
-    <form id="book-form" novalidate>
-      <div class="field"><label for="name">Child's first name</label>
-        <input type="text" id="name" name="name" autocomplete="off" required aria-describedby="name-error"><p class="error" id="name-error"></p></div>
-      <div class="field"><label for="age">Age</label>
-        <input type="number" id="age" name="age" value="5" aria-describedby="age-error"><p class="error" id="age-error"></p></div>
-      <fieldset><legend>Pronouns used in the story</legend><div class="row" id="pronoun"></div><p class="error" id="pronoun-error"></p></fieldset>
-      <fieldset><legend>Favourite animal</legend><div class="row" id="animal"></div><p class="error" id="animal-error"></p></fieldset>
-      <fieldset><legend>Favourite colour</legend><div class="row" id="colour"></div><p class="error" id="colour-error"></p></fieldset>
-      <div class="field"><label for="city">Home town</label><p class="hint" id="city-hint"></p>
-        <input type="text" id="city" name="city" autocomplete="off" aria-describedby="city-hint city-error"><p class="error" id="city-error"></p></div>
-      <fieldset><legend>What the story is about</legend><div class="themes" id="theme"></div><p class="error" id="theme-error"></p></fieldset>
-      <fieldset><legend>Language</legend><div class="row" id="language"></div>
-        <p class="note">Telugu and Hindi books are draft translations that have not yet been checked by a native speaker.</p><p class="error" id="language-error"></p></fieldset>
-      <button type="submit">Preview my book</button>
-    </form>
-    <div id="preview-wrap" hidden>
-      <h3>Your preview</h3>
-      <iframe id="preview" title="Book preview" sandbox="" referrerpolicy="no-referrer"></iframe>
-      <div class="order">
-        <p><b>Storybook PDF</b> <span id="pdf-price"></span>. <button type="button" id="request">Request this book</button></p>
-        <p class="status" id="request-status" role="status"></p>
-      </div>
+    <div class="hero-art">
+      <svg viewBox="0 0 600 640" aria-hidden="true" class="back">
+        <defs>
+          <linearGradient id="hSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2660"/><stop offset=".5" stop-color="#3A4DA3"/><stop offset=".8" stop-color="#C88FB4"/><stop offset="1" stop-color="#F9C3A3"/></linearGradient>
+          <radialGradient id="hGlow"><stop offset="0" stop-color="#FFF3CF" stop-opacity=".75"/><stop offset="1" stop-color="#FFF3CF" stop-opacity="0"/></radialGradient>
+          <clipPath id="hWin"><path d="M112 468 V252 A188 188 0 0 1 488 252 V468Z"/></clipPath>
+        </defs>
+        <path d="M86 482 V252 A214 214 0 0 1 514 252 V482Z" fill="#6E4329"/>
+        <path d="M100 476 V252 A200 200 0 0 1 500 252 V476Z" fill="#9A6239"/>
+        <g clip-path="url(#hWin)">
+          <rect x="100" y="40" width="400" height="440" fill="url(#hSky)"/>
+          <g class="h-stars" fill="#FFF7D6">
+            <circle cx="170" cy="190" r="2.6"/><circle cx="214" cy="120" r="2"/><circle cx="252" cy="232" r="1.8"/><circle cx="196" cy="282" r="2.2"/><circle cx="452" cy="268" r="2"/><circle cx="268" cy="96" r="1.6"/><circle cx="458" cy="320" r="1.5"/><circle cx="150" cy="248" r="1.5"/><circle cx="236" cy="300" r="1.4"/>
+            <path d="M226 166 Q228 174 236 176 Q228 178 226 186 Q224 178 216 176 Q224 174 226 166Z"/>
+            <path d="M444 104 Q446 113 455 115 Q446 117 444 126 Q442 117 433 115 Q442 113 444 104Z"/>
+            <path d="M150 140 Q151.5 146 158 147.5 Q151.5 149 150 155 Q148.5 149 142 147.5 Q148.5 146 150 140Z"/>
+          </g>
+          <g class="h-moon">
+            <circle cx="380" cy="186" r="128" fill="url(#hGlow)"/>
+            <circle cx="380" cy="186" r="58" fill="#FFF3CF"/>
+            <circle cx="404" cy="160" r="7" fill="#000" opacity=".05"/><circle cx="356" cy="214" r="5" fill="#000" opacity=".05"/>
+            <circle cx="352" cy="200" r="8" fill="#F290A8" opacity=".45"/><circle cx="408" cy="200" r="8" fill="#F290A8" opacity=".45"/>
+            <path d="M354 182 q8 -8 16 0 M390 182 q8 -8 16 0" stroke="#1F2A63" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+            <path d="M366 206 q14 12 28 0" stroke="#1F2A63" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+          </g>
+          <path d="M100 434 Q170 404 240 428 T380 420 T500 430 V480 H100Z" fill="#4A4F92"/>
+          <g fill="#1E2A5C">
+            <path d="M120 468 V430 L146 410 L172 430 V468Z"/><path d="M176 468 V440 H226 V468Z"/>
+            <path d="M392 468 V424 H398 V408 H404 V394 H409 V382 H417 V394 H422 V408 H428 V424 H434 V468Z"/><circle cx="413" cy="377" r="5"/>
+            <path d="M440 468 V444 H488 V468Z"/>
+          </g>
+          <g fill="#FFD58A"><rect x="140" y="440" width="10" height="12" rx="2"/><rect x="190" y="448" width="9" height="10" rx="2"/><rect x="456" y="452" width="9" height="9" rx="2"/></g>
+          <g stroke="#1E2A5C" stroke-linecap="round" fill="none">
+            <path d="M262 470 C266 436 272 410 286 384" stroke-width="7"/>
+            <path d="M286 384 Q262 370 240 384 M286 384 Q312 364 332 382 M286 384 Q270 356 256 348 M286 384 Q300 352 318 346 M286 384 Q282 406 268 414 M286 384 Q306 396 318 412" stroke-width="5"/>
+          </g>
+        </g>
+        <path d="M300 66 V468 M112 332 H488" stroke="#6E4329" stroke-width="12"/>
+        <rect x="58" y="462" width="484" height="30" rx="10" fill="#8C5634"/>
+        <rect x="58" y="462" width="484" height="8" rx="4" fill="#B07448"/>
+        <path d="M14 20 H586" stroke="#6E4329" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="14" cy="20" r="9" fill="#6E4329"/><circle cx="586" cy="20" r="9" fill="#6E4329"/>
+        <g id="curtain">
+          <path d="M22 24 H150 C138 120 150 228 128 318 C112 380 92 440 74 500 H24 C34 430 40 370 66 318 C40 220 46 120 22 24Z" fill="#E07E99"/>
+          <path d="M56 30 C70 130 64 230 84 316 M98 30 C108 130 104 230 108 318 M80 330 C70 390 58 440 50 496" stroke="#C25F7D" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M60 312 Q96 326 132 312" stroke="#F9C3A3" stroke-width="9" fill="none" stroke-linecap="round"/>
+        </g>
+        <use href="#curtain" transform="translate(600 0) scale(-1 1)"/>
+        <g transform="translate(112 462) scale(.55)">
+          <path d="M-24 -20 Q-78 -36 -64 -96 Q-54 -130 -26 -118 Q-50 -96 -40 -66 Q-30 -40 -10 -30Z" fill="#7C4A24"/>
+          <ellipse cx="2" cy="-24" rx="30" ry="21" fill="#A86B3C"/>
+          <path d="M-22 -32 Q2 -44 26 -32 M-24 -24 Q2 -36 28 -24 M-22 -16 Q2 -27 24 -17" stroke="#F4E1BC" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+          <circle cx="30" cy="-42" r="15" fill="#A86B3C"/><path d="M24 -55 L28 -70 L35 -55Z" fill="#7C4A24"/>
+          <path d="M31 -46 q4 4 8 0" stroke="#1F2A63" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="44" cy="-39" r="2.6" fill="#1F2A63"/>
+          <ellipse cx="14" cy="-4" rx="8" ry="5" fill="#7C4A24"/><ellipse cx="-12" cy="-4" rx="8" ry="5" fill="#7C4A24"/>
+        </g>
+        <ellipse cx="300" cy="584" rx="222" ry="52" fill="#5A341C"/>
+        <g stroke-linecap="round" fill="none">
+          <path d="M84 576 Q300 516 516 576" stroke="#8A5532" stroke-width="12"/>
+          <path d="M108 564 Q300 512 492 562" stroke="#6B3F22" stroke-width="6"/>
+          <path d="M140 552 l-22 -26 M462 548 l26 -30 M474 556 l40 -12 M118 566 l-36 -8" stroke="#A9703F" stroke-width="5"/>
+        </g>
+      </svg>
+      <div class="hero-book" id="hero-cover" role="img" aria-label="Book cover"></div>
+      <svg viewBox="0 0 600 640" aria-hidden="true" class="front">
+        <path d="M76 574 Q104 640 300 640 Q496 640 524 574 Q474 604 300 606 Q126 604 76 574Z" fill="#9A6239"/>
+        <g stroke-linecap="round" fill="none">
+          <path d="M94 584 Q200 624 332 616 M262 612 Q384 600 492 612 M180 630 Q262 610 384 632" stroke="#C48A57" stroke-width="6"/>
+          <path d="M118 600 Q262 642 470 600 M90 590 Q162 612 240 606 M300 630 Q420 628 514 580" stroke="#7A4B2A" stroke-width="7"/>
+          <path d="M150 618 Q300 646 500 592 M110 596 Q220 602 300 622 M70 578 Q92 572 132 590 M468 594 Q506 584 536 572" stroke="#A9703F" stroke-width="5"/>
+          <path d="M520 580 L566 558 M546 568 l14 -16 M80 582 L38 566 M60 574 l-10 -16 M300 636 l-8 4" stroke="#C48A57" stroke-width="5"/>
+        </g>
+        <g fill="#2F7D63">
+          <path d="M0 0 Q16 -10 36 0 Q16 10 0 0Z" transform="translate(496 590) rotate(-24)"/>
+          <path d="M0 0 Q16 -10 36 0 Q16 10 0 0Z" transform="translate(518 604) rotate(8)"/>
+          <path d="M0 0 Q16 -10 36 0 Q16 10 0 0Z" transform="translate(104 596) rotate(204)"/>
+        </g>
+      </svg>
     </div>
-  </section>
+  </div>
+  <svg class="hero-wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C160 10 300 62 480 44 C660 26 760 0 960 30 C1140 56 1300 20 1440 34 V70 H0Z"/></svg>
+</section>
 
-  <section id="prices" class="band" aria-labelledby="prices-h">
-    <div class="wrap">
-      <h2 id="prices-h">Prices</h2>
-      <p>One story, four ways to have it. Only the PDF is ready today.</p>
-      <ul class="tiers" id="tiers"></ul>
-    </div>
-  </section>
-
-  <section id="privacy" class="wrap" aria-labelledby="privacy-h">
-    <h2 id="privacy-h">What we keep about your child</h2>
-    <ul class="privacy">
-      <li><b>Only what the book needs.</b> A first name, age, the pronoun for the story, a favourite animal and colour, and an optional home town (a made-up one is fine). We ask for no surname, birthday, school, address or photo.</li>
-      <li><b>Nothing leaves this page.</b> The preview is drawn in your browser; this page sends no data anywhere.</li>
-      <li><b>Deleted after delivery.</b> The plan for launch is to remove each order 30 days after the book is delivered. Your copy of the PDF is yours.</li>
-      <li><b>Never used to train AI.</b> When a story is written with Claude, only the fields above are sent, through the Claude API, which does not train on business customers' data by default.</li>
+<section id="samples" class="samples-sec" aria-labelledby="samples-h">
+  <div class="wrap">
+    <h2 id="samples-h">Sample books</h2>
+    <p class="note">Three made-up children, one book in each language. Open a book to read every page, or download its PDF.</p>
+    <ul class="samples">
+      <li>
+        <a class="book" href="examples/en-mira-kindness.html"><img src="examples/en-mira-kindness-cover.png" alt="Cover of Mira's kindness book" width="320" height="320" loading="lazy"></a>
+        <p class="cap"><b>Mira</b>, kindness</p>
+        <p class="lang-tag">English</p>
+        <p class="links"><a href="examples/en-mira-kindness.html">Read the book</a> <a href="examples/en-mira-kindness.pdf">PDF</a></p>
+      </li>
+      <li>
+        <a class="book" href="examples/te-chandu-courage.html"><img src="examples/te-chandu-courage-cover.png" alt="Cover of Chandu's courage book in Telugu" width="320" height="320" loading="lazy"></a>
+        <p class="cap"><b>Chandu</b>, courage</p>
+        <p class="lang-tag"><span lang="te">తెలుగు</span> Telugu, draft translation</p>
+        <p class="links"><a href="examples/te-chandu-courage.html">Read the book</a> <a href="examples/te-chandu-courage.pdf">PDF</a></p>
+      </li>
+      <li>
+        <a class="book" href="examples/hi-tara-sharing.html"><img src="examples/hi-tara-sharing-cover.png" alt="Cover of Tara's sharing book in Hindi" width="320" height="320" loading="lazy"></a>
+        <p class="cap"><b>Tara</b>, sharing</p>
+        <p class="lang-tag"><span lang="hi">हिन्दी</span> Hindi, draft translation</p>
+        <p class="links"><a href="examples/hi-tara-sharing.html">Read the book</a> <a href="examples/hi-tara-sharing.pdf">PDF</a></p>
+      </li>
     </ul>
-  </section>
+  </div>
+</section>
+
+<section id="make" class="make" aria-labelledby="make-h">
+  <div class="wrap make-grid">
+    <aside class="side" aria-label="Your cover so far">
+      <div class="mini">
+        <div class="mini-cover" id="mini-cover" role="img" aria-label="Book cover"></div>
+        <p class="cap">Your cover so far</p>
+        <p id="mini-sum">It changes as you choose.</p>
+      </div>
+    </aside>
+
+    <div class="make-main">
+      <h2 id="make-h">Make a book</h2>
+      <p class="note">Four small steps, about a minute. The preview is made here in your browser. Nothing you type leaves this page.</p>
+      <div class="summary" id="summary" role="alert" tabindex="-1" hidden>Some answers need a change before the book can be made. They are marked below.</div>
+      <form id="book-form" novalidate>
+        <fieldset>
+          <legend><span class="step" aria-hidden="true">1</span>Who is the hero?</legend>
+          <div class="field"><label for="name">Child's first name</label>
+            <input type="text" id="name" name="name" autocomplete="off" spellcheck="false" required aria-describedby="name-hint name-error">
+            <p class="hint" id="name-hint">Any script works: Mira, <span lang="te">చందు</span> or <span lang="hi">तारा</span>.</p>
+            <p class="error" id="name-error"></p></div>
+          <div class="field"><label for="age">Age</label>
+            <input type="number" id="age" name="age" value="5" inputmode="numeric" aria-describedby="age-error"><p class="error" id="age-error"></p></div>
+          <div class="field"><span class="lbl" id="pronoun-l">Pronouns used in the story</span>
+            <div class="seg" id="pronoun" role="radiogroup" aria-labelledby="pronoun-l"></div>
+            <p class="hint">Telugu and Hindi verbs change with this, so the sentences read naturally.</p>
+            <p class="error" id="pronoun-error"></p></div>
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="step" aria-hidden="true">2</span>Their favourite things</legend>
+          <div class="field"><span class="lbl" id="animal-l">Favourite animal</span>
+            <div class="chips" id="animal" role="radiogroup" aria-labelledby="animal-l"></div><p class="error" id="animal-error"></p></div>
+          <div class="field"><span class="lbl" id="colour-l">Favourite colour</span>
+            <div class="chips" id="colour" role="radiogroup" aria-labelledby="colour-l"></div>
+            <p class="hint">It becomes the colour of the cover and of a stripe on every page.</p>
+            <p class="error" id="colour-error"></p></div>
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="step" aria-hidden="true">3</span>The story</legend>
+          <div class="field"><span class="lbl" id="theme-l">What the story is about</span>
+            <div class="themes" id="theme" role="radiogroup" aria-labelledby="theme-l"></div><p class="error" id="theme-error"></p></div>
+          <div class="field"><label for="city">Home town <b>(optional)</b></label>
+            <input type="text" id="city" name="city" autocomplete="off" aria-describedby="city-hint city-error">
+            <p class="hint" id="city-hint"></p><p class="error" id="city-error"></p></div>
+        </fieldset>
+
+        <fieldset class="last">
+          <legend><span class="step" aria-hidden="true">4</span>Language</legend>
+          <div class="field"><span class="lbl vh" id="language-l">Book language</span>
+            <div class="seg" id="language" role="radiogroup" aria-labelledby="language-l"></div>
+            <p class="note draft">Telugu and Hindi books are draft translations that have not yet been checked by a native speaker.</p>
+            <p class="error" id="language-error"></p></div>
+        </fieldset>
+
+        <div class="actions"><button type="submit" class="btn rose big">Preview my book</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="wrap" id="preview-wrap" hidden>
+    <div class="stage">
+      <h3 id="preview-h" tabindex="-1">Your preview</h3>
+      <p class="note">Scroll inside the book to read all ten pages.</p>
+      <iframe id="preview" title="Book preview" sandbox="" referrerpolicy="no-referrer"></iframe>
+    </div>
+    <div class="slip" id="order">
+      <div class="slip-row">
+        <p class="slip-what"><b>Storybook PDF</b> <span class="slip-price" id="pdf-price"></span></p>
+        <div class="slip-actions">
+          <button type="button" class="btn rose" id="request">Request this book</button>
+          <a class="btn ghost" href="#make">Change something</a>
+        </div>
+      </div>
+      <p class="status" id="request-status" role="status"></p>
+    </div>
+  </div>
+</section>
+
+<section id="prices" class="pricing" aria-labelledby="prices-h">
+  <div class="wrap">
+    <h2 id="prices-h">Prices</h2>
+    <p class="note">One story, four ways to have it. Only the PDF is ready today; the outlined books are planned for launch.</p>
+    <ul class="shelf" id="tiers"></ul>
+  </div>
+</section>
+
+<section id="privacy" class="privacy" aria-labelledby="privacy-h">
+  <div class="wrap privacy-grid">
+    <h2 id="privacy-h">What we keep about your child</h2>
+    <ul>
+      <li><svg viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14h24l8 8-8 8H6z"/><circle cx="29" cy="22" r="2.4"/><path d="M11 22h10"/></svg><p><b>Only what the book needs.</b> A first name, age, the pronoun for the story, a favourite animal and colour, and an optional home town (a made-up one is fine). We ask for no surname, birthday, school, address or photo.</p></li>
+      <li><svg viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="9" width="32" height="26" rx="4"/><path d="M6 16h32"/><rect x="17" y="24" width="10" height="7" rx="1.5"/><path d="M19 24v-2a3 3 0 0 1 6 0v2"/></svg><p><b>Nothing leaves this page.</b> The preview is drawn in your browser; this page sends no data anywhere.</p></li>
+      <li><svg viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="9" width="30" height="28" rx="4"/><path d="M7 17h30M15 5v8M29 5v8M17 27l4 4 7-8"/></svg><p><b>Deleted after delivery.</b> The plan for launch is to remove each order 30 days after the book is delivered. Your copy of the PDF is yours.</p></li>
+      <li><svg viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 5l14 5v10c0 9-6 16-14 19C14 36 8 29 8 20V10z"/><path d="M16 21l4 4 8-9"/></svg><p><b>Never used to train AI.</b> When a story is written with Claude, only the fields above are sent, through the Claude API, which does not train on business customers' data by default.</p></li>
+    </ul>
+  </div>
+</section>
 </main>
-<footer class="foot wrap"><p>StoryNest. The stories and every illustration are original; sample names and towns are invented. Telugu and Hindi text is awaiting a native speaker's proofread.</p></footer>
+<footer class="foot"><div class="wrap"><p>StoryNest. The stories and every illustration are original; sample names and towns are invented. Telugu and Hindi text is awaiting a native speaker's proofread.</p></div></footer>
 </body>
 </html>
