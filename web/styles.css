@@ -1,0 +1,51 @@
+/* StoryNest shop page. Same palette and local font stacks as the books (src/render.js). */
+:root { --ink: #22305E; --paper: #F3F7F4; --sun: #F4C430; --berry: #A62C5B; --line: #C9D6E3; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: Bahnschrift, "Segoe UI", "Noto Sans", "Nirmala UI", sans-serif; font-size: 17px; line-height: 1.5; }
+.wrap { max-width: 60rem; margin: 0 auto; padding: 0 1.25rem; }
+a { color: var(--berry); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+.top { background: #FFFFFF; border-bottom: 2px solid var(--line); }
+.bar { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: center; justify-content: space-between; padding-top: 0.8rem; padding-bottom: 0.8rem; }
+.mark { font-weight: 700; font-size: 1.4rem; color: var(--ink); text-decoration: none; }
+nav { display: flex; flex-wrap: wrap; gap: 1rem; }
+nav a { color: var(--ink); }
+.hero { padding-top: 3rem; padding-bottom: 2rem; }
+h1 { font-weight: 700; font-stretch: 87.5%; font-size: clamp(2.2rem, 6vw, 3.4rem); line-height: 1.05; margin: 0 0 0.8rem; max-width: 18ch; }
+.lede { font-family: "Sitka Text", Cambria, Georgia, serif; font-size: 1.15rem; max-width: 36em; }
+h2 { margin: 2.5rem 0 0.6rem; }
+.band { background: #FFFFFF; border-top: 2px solid var(--line); border-bottom: 2px solid var(--line); padding-bottom: 2rem; }
+.btn, button { display: inline-block; font: inherit; font-weight: 700; padding: 0.75rem 1.4rem; border: 0; border-radius: 999px; background: var(--ink); color: #FFFFFF; cursor: pointer; text-decoration: none; min-height: 44px; }
+.samples, .tiers, .privacy { list-style: none; padding: 0; display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.samples img { width: 100%; height: auto; border-radius: 10px; border: 2px solid var(--line); }
+.privacy { grid-template-columns: 1fr; }
+fieldset { border: 0; padding: 0; margin: 0 0 1.6rem; }
+legend, .field > label { display: block; font-weight: 700; margin-bottom: 0.5rem; }
+.field { margin-bottom: 1.6rem; }
+.hint { font-size: 0.9rem; margin: -0.3rem 0 0.6rem; opacity: 0.8; }
+input[type=text], input[type=number] { font: inherit; color: inherit; width: 100%; max-width: 22rem; padding: 0.65rem 0.8rem; border: 2px solid var(--line); border-radius: 8px; background: #FFFFFF; }
+input[type=number] { max-width: 7rem; }
+[aria-invalid="true"] { border-color: var(--berry); }
+.row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chip { position: relative; }
+.chip input { position: absolute; opacity: 0; inset: 0; margin: 0; }
+.chip span { display: inline-block; padding: 0.5rem 0.95rem; border: 2px solid var(--line); border-radius: 999px; background: #FFFFFF; cursor: pointer; }
+.chip input:checked + span { background: var(--ink); border-color: var(--ink); color: #FFFFFF; }
+.chip input:focus-visible + span { box-shadow: 0 0 0 3px var(--sun); }
+.swatch span { padding-left: 2.2rem; }
+.swatch span::before { content: ""; position: absolute; left: 0.6rem; top: 50%; width: 1.1rem; height: 1.1rem; margin-top: -0.55rem; border-radius: 50%; background: var(--c); }
+.themes { display: grid; gap: 0.6rem; }
+.theme span { display: block; border-radius: 12px; padding: 0.8rem 1rem; }
+.theme small { display: block; font-family: "Sitka Text", Cambria, Georgia, serif; font-size: 0.92rem; opacity: 0.85; }
+.note { font-size: 0.9rem; border-left: 4px solid var(--berry); padding: 0.2rem 0 0.2rem 0.8rem; }
+.error { color: var(--berry); font-weight: 700; margin: 0.4rem 0 0; }
+.error:empty { display: none; }
+.summary { background: #FFFFFF; border: 2px solid var(--berry); border-radius: 10px; padding: 0.8rem 1rem; margin-bottom: 2rem; }
+#preview { width: 100%; height: 80vh; border: 2px solid var(--line); border-radius: 10px; background: #FFFFFF; }
+.tier { background: var(--paper); border: 2px solid var(--line); border-radius: 12px; padding: 1rem; }
+.tier.ready { border-color: var(--ink); }
+.tier h3 { margin: 0; }
+.tier .price { font-size: 1.5rem; font-weight: 700; margin: 0.2rem 0; }
+.tier .state { font-size: 0.9rem; opacity: 0.8; }
+.status { font-weight: 700; }
+.foot { padding: 2rem 1.25rem 3rem; font-size: 0.9rem; opacity: 0.85; }

@@ -13,19 +13,12 @@ import { renderPdf } from './pdf.js';
 import { selectProvider } from './providers/index.js';
 import { ANIMALS, COLOURS, COLOUR_HEX, THEMES, LIMITS, DEFAULT_CITY } from './sanitize.js';
 import fs from 'node:fs';
+import { THEME_LABEL, THEME_HINT, LANG_LABEL, PRONOUN_LABEL } from './labels.js';
 import os from 'node:os';
 
 const FIELDS = ['name', 'age', 'pronoun', 'animal', 'colour', 'city', 'theme', 'language'];
 const DEFAULTS = { name: '', age: '5', pronoun: 'they', animal: 'fox', colour: 'teal', city: '', theme: 'kindness', language: 'en' };
 
-const THEME_LABEL = { kindness: 'Kindness', courage: 'Courage', sharing: 'Sharing' };
-const THEME_HINT = {
-  kindness: 'A stuck kite, a dropped basket of mangoes and a new friend at school.',
-  courage: 'Crossing the stepping stones to help a friend find the way home.',
-  sharing: 'A new paint box, a blank page and a picnic for everyone.',
-};
-const LANG_LABEL = { en: 'English', te: 'తెలుగు Telugu', hi: 'हिन्दी Hindi' };
-const PRONOUN_LABEL = { she: 'she / her', he: 'he / him', they: 'they / them' };
 
 function radios(name, options, current, label = (o) => o, extra = () => '') {
   return options.map((o) => `<label class="chip"><input type="radio" name="${name}" value="${o}"${o === current ? ' checked' : ''}><span${extra(o)}>${label(o)}</span></label>`).join('');

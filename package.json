@@ -8,7 +8,9 @@
     "build": "node src/cli.js",
     "examples": "node scripts/build-examples.js",
     "native-review": "node scripts/native-review.js",
-    "serve": "node src/server.js"
+    "serve": "node src/server.js",
+    "site": "node scripts/build-site.js",
+    "site:serve": "node scripts/build-site.js --serve"
   },
   "license": "UNLICENSED",
   "type": "module",

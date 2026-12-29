@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StoryNest: picture books starring your child</title>
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="mark" href="#top">StoryNest</a>
+    <nav><a href="#samples">Sample books</a> <a href="#make">Make a book</a> <a href="#prices">Prices</a> <a href="#privacy">Privacy</a></nav>
+  </div>
+</header>
+<main id="top">
+  <section class="hero wrap">
+    <h1>A picture book where your child is the hero</h1>
+    <p class="lede">Ten illustrated pages and a cover, starring your child and their favourite animal, in English, Telugu or Hindi. Every picture is drawn by StoryNest; no photos are needed.</p>
+    <p><a class="btn" href="#make">Make a preview</a></p>
+  </section>
+
+  <section id="samples" class="band" aria-labelledby="samples-h">
+    <div class="wrap">
+      <h2 id="samples-h">Sample books</h2>
+      <p>Three made-up children, one book in each language. Open a book to read every page, or download its PDF.</p>
+      <ul class="samples">
+        <li><a href="examples/en-mira-kindness.html"><img src="examples/en-mira-kindness-cover.png" alt="Cover of Mira's kindness book" width="320" height="320" loading="lazy"></a>
+          <p><b>Mira</b>, kindness, English · <a href="examples/en-mira-kindness.pdf">PDF</a></p></li>
+        <li><a href="examples/te-chandu-courage.html"><img src="examples/te-chandu-courage-cover.png" alt="Cover of Chandu's courage book in Telugu" width="320" height="320" loading="lazy"></a>
+          <p><b>Chandu</b>, courage, Telugu (draft translation) · <a href="examples/te-chandu-courage.pdf">PDF</a></p></li>
+        <li><a href="examples/hi-tara-sharing.html"><img src="examples/hi-tara-sharing-cover.png" alt="Cover of Tara's sharing book in Hindi" width="320" height="320" loading="lazy"></a>
+          <p><b>Tara</b>, sharing, Hindi (draft translation) · <a href="examples/hi-tara-sharing.pdf">PDF</a></p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="make" class="wrap" aria-labelledby="make-h">
+    <h2 id="make-h">Make a book</h2>
+    <p>The preview is made here in your browser. Nothing you type leaves this page.</p>
+    <div class="summary" id="summary" role="alert" hidden>Some answers need a change before the book can be made. They are marked below.</div>
+    <form id="book-form" novalidate>
+      <div class="field"><label for="name">Child's first name</label>
+        <input type="text" id="name" name="name" autocomplete="off" required aria-describedby="name-error"><p class="error" id="name-error"></p></div>
+      <div class="field"><label for="age">Age</label>
+        <input type="number" id="age" name="age" value="5" aria-describedby="age-error"><p class="error" id="age-error"></p></div>
+      <fieldset><legend>Pronouns used in the story</legend><div class="row" id="pronoun"></div><p class="error" id="pronoun-error"></p></fieldset>
+      <fieldset><legend>Favourite animal</legend><div class="row" id="animal"></div><p class="error" id="animal-error"></p></fieldset>
+      <fieldset><legend>Favourite colour</legend><div class="row" id="colour"></div><p class="error" id="colour-error"></p></fieldset>
+      <div class="field"><label for="city">Home town</label><p class="hint" id="city-hint"></p>
+        <input type="text" id="city" name="city" autocomplete="off" aria-describedby="city-hint city-error"><p class="error" id="city-error"></p></div>
+      <fieldset><legend>What the story is about</legend><div class="themes" id="theme"></div><p class="error" id="theme-error"></p></fieldset>
+      <fieldset><legend>Language</legend><div class="row" id="language"></div>
+        <p class="note">Telugu and Hindi books are draft translations that have not yet been checked by a native speaker.</p><p class="error" id="language-error"></p></fieldset>
+      <button type="submit">Preview my book</button>
+    </form>
+    <div id="preview-wrap" hidden>
+      <h3>Your preview</h3>
+      <iframe id="preview" title="Book preview" sandbox="" referrerpolicy="no-referrer"></iframe>
+      <div class="order">
+        <p><b>Storybook PDF</b> <span id="pdf-price"></span>. <button type="button" id="request">Request this book</button></p>
+        <p class="status" id="request-status" role="status"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="prices" class="band" aria-labelledby="prices-h">
+    <div class="wrap">
+      <h2 id="prices-h">Prices</h2>
+      <p>One story, four ways to have it. Only the PDF is ready today.</p>
+      <ul class="tiers" id="tiers"></ul>
+    </div>
+  </section>
+
+  <section id="privacy" class="wrap" aria-labelledby="privacy-h">
+    <h2 id="privacy-h">What we keep about your child</h2>
+    <ul class="privacy">
+      <li><b>Only what the book needs.</b> A first name, age, the pronoun for the story, a favourite animal and colour, and an optional home town (a made-up one is fine). We ask for no surname, birthday, school, address or photo.</li>
+      <li><b>Nothing leaves this page.</b> The preview is drawn in your browser; this page sends no data anywhere.</li>
+      <li><b>Deleted after delivery.</b> The plan for launch is to remove each order 30 days after the book is delivered. Your copy of the PDF is yours.</li>
+      <li><b>Never used to train AI.</b> When a story is written with Claude, only the fields above are sent, through the Claude API, which does not train on business customers' data by default.</li>
+    </ul>
+  </section>
+</main>
+<footer class="foot wrap"><p>StoryNest. The stories and every illustration are original; sample names and towns are invented. Telugu and Hindi text is awaiting a native speaker's proofread.</p></footer>
+</body>
+</html>
