@@ -31,7 +31,7 @@ Sample books (one per language, invented names) are in [examples/](examples/).
 - A story maker page (`web/`) that runs as a static site: live cover as you type, a four-step form, the book
   preview drawn in the browser with the same engine as the command line.
 - Downloads: **Download book** (a self-contained HTML file), **Print or save as PDF** (the browser's print
-  window), and **Download PDF** from the story server when one is connected.
+  window), and **Download PDF** from a story server built with Chromium (`./Dockerfile`; the free Render image has none).
 - **Bring your own Claude key** (optional), kept only in your browser.
 - A command line and a small local server that make print-ready PDFs with Playwright's Chromium.
 - Telugu and Devanagari shaped correctly (HarfBuzz in Chromium) with local fonts only.
