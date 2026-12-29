@@ -34,7 +34,7 @@ export async function checkServer() {
 /** -> { ok, source, pages, ai } or { ok: false, error } */
 export async function writeStory(input, key) {
   try {
-    const res = await request('/api/book', { method: 'POST', body: input, headers: key ? { 'X-Anthropic-Key': key } : {}, timeout: 120000 });
+    const res = await request('/api/book', { method: 'POST', body: input, headers: key ? { 'X-Anthropic-Key': key } : {}, timeout: 180000 }); // a sleeping free server takes about a minute to wake
     const data = await res.json().catch(() => ({}));
     return res.ok ? data : { ok: false, error: data.error || 'server_error' };
   } catch {

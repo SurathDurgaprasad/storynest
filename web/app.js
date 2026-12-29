@@ -217,7 +217,7 @@ $('book-form').addEventListener('submit', async (ev) => {
   if (mode() === 'claude') {
     btn.setAttribute('aria-busy', 'true');
     btn.textContent = 'Claude is writing…';
-    $('make-status').textContent = 'Claude is writing your story. This takes up to a minute.';
+    $('make-status').textContent = 'Claude is writing your story. This takes up to a minute, or about two if the free story server was asleep.';
     const story = await writeStory(Object.fromEntries(FIELDS.map((f) => [f, String(data[f] ?? '')])), keys.get());
     btn.removeAttribute('aria-busy');
     btn.textContent = 'Make my book';

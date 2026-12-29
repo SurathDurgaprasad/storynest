@@ -31,7 +31,7 @@ Sample books (one per language, invented names) are in [examples/](examples/).
 - A story maker page (`web/`) that runs as a static site: live cover as you type, a four-step form, the book
   preview drawn in the browser with the same engine as the command line.
 - Downloads: **Download book** (a self-contained HTML file), **Print or save as PDF** (the browser's print
-  window), and **Download PDF** from the story server when one is connected.
+  window), and **Download PDF** from a story server built with Chromium (`./Dockerfile`; the free Render image has none).
 - **Bring your own Claude key** (optional), kept only in your browser.
 - A command line and a small local server that make print-ready PDFs with Playwright's Chromium.
 - Telugu and Devanagari shaped correctly (HarfBuzz in Chromium) with local fonts only.
@@ -171,21 +171,41 @@ the workflow builds but skips deploying.
 
 Cloudflare Pages or Workers (free plan) also work: see [DEPLOY.md](DEPLOY.md) and `wrangler.toml`.
 
-### Story server on Hugging Face Spaces (optional)
+### Deploy the backend free on Render
 
-The server is what lets visitors use their own Claude key and download server-made PDFs.
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/SurathDurgaprasad/storynest)
 
-1. Create a Space on https://huggingface.co (SDK: Docker, hardware: free CPU basic). Add no secrets.
-2. In this GitHub repository add a secret `HF_TOKEN` (a Hugging Face token with write access) and a variable
-   `HF_SPACE` (for example `your-name/storynest`).
-3. Run the workflow **Deploy story server to Hugging Face Spaces** (Actions tab). It pushes `Dockerfile`,
-   the package files and `src/` with [hf-space/README.md](hf-space/README.md) as the Space's README.
-4. Set `apiBase` in `web/config.js` to the Space's address, for example
-   `https://your-name-storynest.hf.space`, and push. The page's CSP already allows `*.hf.space`.
+The story server (`src/server.js`) is optional. It is what lets visitors use their own Claude key: the key
+goes with each story request and is never stored. Without it the story maker still makes books from the
+built-in stories.
+
+1. Sign up at https://render.com with your GitHub account. No card is needed.
+2. Press the **Deploy to Render** button above, or in the Render dashboard choose **New > Blueprint**.
+3. Pick this repository. Render reads [`render.yaml`](render.yaml): one free Docker web service built from
+   `Dockerfile.light`, health check `/api/health`, `USE_SERVER_KEY=0` and `PDF_ENABLED=0`. Add no secrets.
+4. Press **Apply**. When the deploy is live, open `https://storynest.onrender.com/api/health` (Render shows
+   the exact address); it answers `{"ok":true,"pdf":false}`.
+5. Point the GitHub Pages story maker at it: set `apiBase` in [`web/config.js`](web/config.js) to that
+   address, for example `apiBase: 'https://storynest.onrender.com'`, and push to `main` (or re-run
+   **Deploy story maker to GitHub Pages** in the Actions tab). The page's CSP already allows
+   `*.onrender.com`.
+
+What the free plan means, in plain words:
+- It costs nothing. All free services in your Render workspace share 750 free hours a month; a sleeping
+  service uses none.
+- After 15 minutes with no visitors the server goes to sleep. The next visitor waits about a minute while it
+  wakes up.
+- It has no disk that lasts: files are lost on every restart, redeploy or sleep. StoryNest stores nothing,
+  so nothing is lost.
+- If the free hours run out and the account has no payment method, Render pauses the service until the
+  next month instead of charging. **Don't add a payment method if you want it to stay free.**
+- 512 MB of memory and 0.1 CPU is too little for Chromium, so the free image makes no PDFs. The story
+  maker's **Print or save as PDF** button uses the visitor's own browser instead. For server-made PDFs,
+  build `./Dockerfile` (with Chromium) on a host with more memory.
 
 The server allows browser calls from `https://surathdurgaprasad.github.io` and localhost; add a fork's
-Pages address with `ALLOWED_ORIGINS`. It runs at most two PDF jobs at once and answers "busy" otherwise.
-A free Space sleeps when idle, so the first request after a while can take a minute.
+Pages address with `ALLOWED_ORIGINS`. With Chromium it runs at most two PDF jobs at once and answers "busy"
+otherwise.
 
 ## Project structure
 
@@ -212,9 +232,10 @@ scripts/
   native-review.js   writes NATIVE_REVIEW.md
   build-site.js      builds site/ for static hosting
 test/                node:test suites (see TESTING.md)
-hf-space/README.md   Hugging Face Space card (copied over README.md on deploy)
-Dockerfile           story server image for the Space
-.github/workflows/   pages.yml (GitHub Pages), deploy-hf-space.yml (manual)
+render.yaml          Render Blueprint: the free story server (Dockerfile.light)
+Dockerfile.light     story server image without Chromium (free Render plan, no server PDFs)
+Dockerfile           story server image with Chromium (server PDFs, needs more memory)
+.github/workflows/   pages.yml (GitHub Pages), test.yml (tests)
 ```
 
 Flow: raw input -> `validateInput` -> `buildTemplateBook` (or provider text checked by `acceptLlmPages`)

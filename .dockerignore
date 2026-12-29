@@ -9,7 +9,6 @@ examples
 test
 web
 scripts
-hf-space
 *.md
 .env
 .env.*

@@ -5,7 +5,7 @@ StoryNest has two parts, and both run on free plans with no card:
 | Part | What it is | Free host |
 | --- | --- | --- |
 | Story maker | `web/` + the browser-safe engine from `src/` + `examples/`, built into `site/` by `node scripts/build-site.js` | GitHub Pages (or Cloudflare Pages/Workers) |
-| Story server (optional) | `src/server.js` in the `Dockerfile`: Claude text with the visitor's own key, and PDFs | Hugging Face Spaces, Docker SDK, CPU basic |
+| Story server (optional) | `src/server.js` in `Dockerfile.light`: Claude text with the visitor's own key (no server PDFs) | Render free web service (`render.yaml`) |
 
 Without the story server the story maker still works: books use the templates, and visitors print or save
 a PDF with their browser.
@@ -24,7 +24,7 @@ node scripts/build-site.js --serve        # builds site/ and serves it on http:/
 
 GitHub Pages cannot send response headers, so `web/index.html` carries the content security policy in a
 meta tag: only the page's own scripts run, no web fonts load, and the page can connect only to itself, to
-`*.hf.space` and to a story server on localhost. `web/_headers` holds the same policy for hosts that read it.
+`*.onrender.com` and to a story server on localhost. `web/_headers` holds the same policy for hosts that read it.
 
 ## Alternative: Cloudflare (free plan)
 - Direct upload: `node scripts/build-site.js`, then in Cloudflare, Workers & Pages, create a project from
@@ -32,22 +32,31 @@ meta tag: only the page's own scripts run, no web fonts load, and the page can c
 - From GitHub: import this repository as a Worker; `wrangler.toml` runs `node scripts/build-site.js` and
   serves `site/` as static assets.
 
-## Story server on Hugging Face Spaces
-1. Create a Space (SDK: Docker, hardware: CPU basic, free). Add **no** secrets: visitors bring their own key.
-2. In the GitHub repository, add the secret `HF_TOKEN` (a Hugging Face token with write access) and the
-   variable `HF_SPACE` (for example `your-name/storynest`).
-3. Run **Deploy story server to Hugging Face Spaces** from the Actions tab. It pushes `Dockerfile`,
-   `.dockerignore`, the package files, `LICENSE` and `src/`, with `hf-space/README.md` as the Space's
-   README (its front matter sets `sdk: docker` and `app_port: 7860`).
-4. When the Space shows "Running", open `https://<your-space>.hf.space/api/health`; it answers
-   `{"ok":true,"pdf":true}`.
-5. Put that address in `web/config.js` as `apiBase` and push. The story maker now shows "Using your key"
-   once a visitor saves a key, and offers **Download PDF**.
+## Story server on Render (free, no card)
+1. Sign up at https://render.com with GitHub. Don't add a payment method if you want it to stay free.
+2. **New > Blueprint** (or the **Deploy to Render** button in README.md), pick this repository, **Apply**.
+   `render.yaml` creates one web service: `runtime: docker`, `plan: free`, `dockerfilePath:
+   ./Dockerfile.light`, `healthCheckPath: /api/health`, `autoDeployTrigger: commit`, and the variables
+   `USE_SERVER_KEY=0` and `PDF_ENABLED=0`. Add **no** secrets: visitors bring their own key.
+3. When the deploy is live, open `https://storynest.onrender.com/api/health` (Render shows the exact
+   address); it answers `{"ok":true,"pdf":false}`.
+4. Put that address in `web/config.js` as `apiBase` and push to `main` (or re-run **Deploy story maker to
+   GitHub Pages**). The story maker now shows "Using your key" once a visitor saves a key.
 
-The image runs as uid 1000, listens on `${PORT:-7860}` and holds no secrets. The server never uses a key of
-its own unless `USE_SERVER_KEY=1` is set; never set it (or `ANTHROPIC_API_KEY`) on a public Space. Browser
-calls are allowed from `https://surathdurgaprasad.github.io` and localhost; set `ALLOWED_ORIGINS` on the Space
-for another address.
+Free plan limits: 750 free instance hours a month shared by all free services in the workspace (a sleeping
+service uses none); sleeps after 15 minutes without traffic and takes about a minute to wake; no lasting
+disk (StoryNest stores nothing); with no payment method on the account Render suspends the service when the
+hours run out instead of charging. Every push to `main` redeploys it.
+
+Why `Dockerfile.light`: the free plan has 512 MB of memory and 0.1 CPU, too little for Chromium, so this
+image has none and makes no PDFs. The story maker hides **Download PDF** and offers **Print or save as PDF**
+(the visitor's browser) instead. `./Dockerfile` keeps Chromium and server PDFs for a host with more memory:
+change `dockerfilePath` to `./Dockerfile` and `PDF_ENABLED` to `"1"` there.
+
+Both images run as uid 1000, listen on `$PORT` (Render sets it, usually 10000; `docker run` falls back to
+7860) and hold no secrets. The server never uses a key of its own unless `USE_SERVER_KEY=1` is set; never set
+it (or `ANTHROPIC_API_KEY`) on a public server. Browser calls are allowed from
+`https://surathdurgaprasad.github.io` and localhost; set `ALLOWED_ORIGINS` for another address.
 
 ## Privacy
 - Names a visitor types stay in their own browser unless they add a Claude key; then the story fields and
