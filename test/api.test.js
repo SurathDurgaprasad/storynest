@@ -241,3 +241,19 @@ test('the local form still works and uses the templates (it cannot carry a key)'
   });
   assert.deepEqual(made, []);
 });
+
+test('PDF_ENABLED=0 (the light Render image): health says pdf false, PDF routes answer 503 pdf_off, stories still work', async () => {
+  const pdf = fakePdf();
+  await withServer({ env: { PDF_ENABLED: '0' }, renderPdf: pdf.renderPdf }, async (base) => {
+    assert.deepEqual(await (await fetch(`${base}/api/health`)).json(), { ok: true, pdf: false });
+    const res = await post(base, '/api/book.pdf', story);
+    assert.equal(res.status, 503);
+    assert.equal((await res.json()).error, 'pdf_off');
+    assert.equal((await post(base, '/api/book', story)).status, 200);
+    const q = new URLSearchParams(story).toString();
+    const html = await (await fetch(`${base}/book?${q}`)).text();
+    assert.equal(html.includes('/book.pdf'), false);
+    assert.equal((await fetch(`${base}/book.pdf?${q}`)).status, 503);
+  });
+  assert.equal(pdf.htmls.length, 0);
+});

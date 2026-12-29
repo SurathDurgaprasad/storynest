@@ -1,0 +1,20 @@
+# Render Blueprint for the StoryNest story server, on Render's free plan (no card needed).
+# New > Blueprint in the Render dashboard (or the "Deploy to Render" button in README.md), pick this repo, Apply.
+# Free web services sleep after 15 minutes without traffic and take about a minute to wake.
+# No secrets here: visitors bring their own Claude key with each request. Never add ANTHROPIC_API_KEY.
+services:
+  - type: web
+    name: storynest
+    runtime: docker
+    plan: free
+    # The light image (no Chromium) fits the free plan's 512 MB; PDFs come from the visitor's browser.
+    dockerfilePath: ./Dockerfile.light
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      # Never use a server-side Claude key on this public demo.
+      - key: USE_SERVER_KEY
+        value: "0"
+      # No Chromium in Dockerfile.light, so no server-made PDFs.
+      - key: PDF_ENABLED
+        value: "0"

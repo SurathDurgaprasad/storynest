@@ -4,7 +4,7 @@
 
 ```powershell
 npm install
-npm test            # 10 files, 103 tests
+npm test            # 11 files, 107 tests
 ```
 
 `npm test` runs `node --test --test-reporter=spec "test/**/*.test.js"` (Node's
@@ -26,14 +26,32 @@ network request.
 | `test/provider.test.js` | 11 | templates by default, LLM only with `STORYNEST_PROVIDER=anthropic` **and** a key, prompt carries age, pronouns and the default model, valid LLM pages used with template scenes, fallback to templates on wrong page count, unsafe words, markup, missing name, refusal, thrown error |
 | `test/pdf.test.js` | 7 | **PDF has exactly 11 pages (cover + 10) in English, Telugu and Hindi** (checked with pdf-lib), Telugu and Hindi PDFs embed a Nirmala/Noto font, **Telugu and Devanagari conjuncts shape** (క్ష and क्ष are narrower than their parts drawn separately), all three language previews lay out 10 pages of text |
 | `test/cli-server.test.js` | 4 | CLI flag parsing, CLI writes HTML + an 11-page PDF, CLI rejects bad input with exit code 2 and writes nothing, local server: form, preview with banner and PDF link, 11-page PDF download, escaped 400 page for bad input, 404 |
-| `test/site.test.js` | 13 | the static story maker built by `scripts/build-site.js`: contents, browser-safe import graph, in-browser preview in all three languages, field errors, page elements, sandboxed preview; the CSP (meta tag and `_headers` agree, connections only to itself, `*.hf.space` and the local server); **no prices, checkout or ordering left**; every local file the page links to exists; `config.js` ships with no server (template mode); the key panel (password input, unticked remember box, remove, status, privacy note, key link); **the key is sent only in the `X-Anthropic-Key` header of the story request** (never in a URL, the PDF request or the console); the key store (sessionStorage by default, localStorage when remembered, memory when storage is blocked, remove clears both); server story text used only when it passes the safety checks |
-| `test/api.test.js` | 11 | the server's JSON API: CORS for the GitHub Pages origin and localhost only, with `X-Anthropic-Key` allowed; **no header -> templates** even when the server has `ANTHROPIC_API_KEY`; **header -> Claude with that key** for that request only; `USE_SERVER_KEY=1` opt-in; **the key never appears in responses, headers, a PDF or the console**, even when the API error text contains it; malformed key refused without echo; unsafe Claude text falls back with a reason code; `/api/book.pdf` renders checked pages and never calls Claude; input errors (400, 413, 405, 404); at most two PDF jobs at once (503); the local form uses the templates |
+| `test/site.test.js` | 13 | the static story maker built by `scripts/build-site.js`: contents, browser-safe import graph, in-browser preview in all three languages, field errors, page elements, sandboxed preview; the CSP (meta tag and `_headers` agree, connections only to itself, `*.onrender.com` and the local server); **no prices, checkout or ordering left**; every local file the page links to exists; `config.js` ships with no server (template mode); the key panel (password input, unticked remember box, remove, status, privacy note, key link); **the key is sent only in the `X-Anthropic-Key` header of the story request** (never in a URL, the PDF request or the console); the key store (sessionStorage by default, localStorage when remembered, memory when storage is blocked, remove clears both); server story text used only when it passes the safety checks |
+| `test/api.test.js` | 12 | the server's JSON API: CORS for the GitHub Pages origin and localhost only, with `X-Anthropic-Key` allowed; **no header -> templates** even when the server has `ANTHROPIC_API_KEY`; **header -> Claude with that key** for that request only; `USE_SERVER_KEY=1` opt-in; **the key never appears in responses, headers, a PDF or the console**, even when the API error text contains it; malformed key refused without echo; unsafe Claude text falls back with a reason code; `/api/book.pdf` renders checked pages and never calls Claude; input errors (400, 413, 405, 404); at most two PDF jobs at once (503); the local form uses the templates; **`PDF_ENABLED=0`** (the free Render image): health says `pdf: false`, PDF routes answer 503 `pdf_off`, stories still work |
+| `test/deploy.test.js` | 3 | `render.yaml` is one free Docker web service on `Dockerfile.light` with health check `/api/health`, `USE_SERVER_KEY="0"`, `PDF_ENABLED="0"` and no key; both Dockerfiles listen on `$PORT` (7860 fallback), run as a non-root user and set no key; no Hugging Face deployment files are left |
 | `test/native-review.test.js` | 3 | every Telugu/Hindi string has an id and English meaning, NATIVE_REVIEW.md matches the templates exactly, every string has a row marked "needs native-speaker review" |
 
 The pronoun tests were checked against deliberate breakage: shifting the
 pronoun branch index made the Telugu, Hindi and branch tests fail, and giving
 "they" the verb "was" and possessive "his" made both English pronoun tests fail.
 Both changes were reverted.
+
+## Run on 2026-12-29 (free backend moved from Hugging Face Spaces to Render)
+
+Linux, Node v22.24.0, `node_modules` installed, **no Chromium** on that machine. `npm test`:
+
+| File | Tests | Result |
+| --- | --- | --- |
+| `test/api.test.js` | 12 | 12 passed |
+| `test/deploy.test.js` (new) | 3 | 3 passed |
+| `test/site.test.js` | 13 | 13 passed |
+| `test/sanitize.test.js`, `story`, `art`, `render`, `provider`, `native-review` | 68 | 68 passed |
+| `test/cli-server.test.js` | 4 | 2 passed, 2 failed: need Playwright's Chromium |
+| `test/pdf.test.js` | 7 | 7 failed: need Playwright's Chromium |
+
+**107 tests, 98 passed, 9 failed, all 9 only because Chromium is missing** (the same 9 fail on `main` there).
+`node --check` passed for every file in `web/` and `web/lib/`. Neither Docker image was built and nothing
+was deployed.
 
 ## Run on 2026-12-29 (open-source conversion: payments removed, bring your own key)
 

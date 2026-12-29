@@ -1,0 +1,29 @@
+# StoryNest story server (src/server.js), light image for Render's free plan (512 MB memory, 0.1 CPU).
+# render.yaml builds this one. It has no Chromium, so the server does not make PDFs (PDF_ENABLED=0):
+# /api/health answers { ok: true, pdf: false } and the story maker offers the browser's
+# "Print or save as PDF" instead. Claude story text with the visitor's own key works as usual.
+# For server-made PDFs, build ./Dockerfile on a host with about 1 GB of memory.
+# No secrets in this image. Do not set ANTHROPIC_API_KEY on a public server: visitors bring their own key.
+#
+#   docker build -f Dockerfile.light -t storynest-light .
+#   docker run --rm -p 7860:7860 storynest-light      # then http://127.0.0.1:7860/api/health
+
+FROM node:22-bookworm-slim
+
+ENV NODE_ENV=production \
+    PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 \
+    PDF_ENABLED=0 \
+    HOST=0.0.0.0
+
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
+COPY src ./src
+
+# The node image's own non-root user (uid 1000).
+RUN chown -R node:node /app
+USER node
+
+# Render sets $PORT (usually 10000); 7860 is the fallback for a plain `docker run`.
+EXPOSE 7860
+CMD ["sh", "-c", "PORT=${PORT:-7860} exec node src/server.js"]

@@ -6,17 +6,18 @@
 //   GET /book.pdf?  PDF download (cover + 10 pages)
 //
 // 2. JSON API for the static story maker (web/, e.g. on GitHub Pages) when it is pointed at this
-//    server with web/config.js (apiBase). Hosted on Hugging Face Spaces (see hf-space/README.md):
-//   GET  /api/health    { ok, pdf }
+//    server with web/config.js (apiBase). Hosted free on Render (render.yaml, see README):
+//   GET  /api/health    { ok, pdf }   pdf is false when PDF_ENABLED=0 (the light image, no Chromium)
 //   POST /api/book      JSON story fields -> { ok, source, pages, ai }   (Claude writes the text when the
 //                       request carries the visitor's own key in the X-Anthropic-Key header)
 //   POST /api/book.pdf  JSON story fields (+ optional pages from /api/book) -> application/pdf
+//                       (503 pdf_off when PDF_ENABLED=0: the page then offers the browser's "Save as PDF")
 //
 // Keys: the X-Anthropic-Key header is used for that one request and then dropped. It is never logged,
 // stored or sent back. Without it the book uses the templates. A server-wide ANTHROPIC_API_KEY is used
 // only when USE_SERVER_KEY=1 (off by default), so a public demo never spends the owner's money.
 //
-// Binds to 127.0.0.1 unless HOST is set (the Docker image sets HOST=0.0.0.0, PORT=7860).
+// Binds to 127.0.0.1 unless HOST is set (the Docker images set HOST=0.0.0.0 and listen on $PORT, default 7860).
 
 import http from 'node:http';
 import path from 'node:path';
@@ -248,13 +249,16 @@ async function pdfBytes(book, renderPdf) {
  */
 export function createServer({ env = process.env, renderPdf = defaultRenderPdf, clientFactory } = {}) {
   let pdfJobs = 0;
+  // PDF_ENABLED=0: no Chromium in this image (Dockerfile.light, used on Render's free 512 MB plan).
+  const pdfOn = env.PDF_ENABLED !== '0';
+  const PDF_OFF = 'This server does not make PDFs. Use "Print or save as PDF" in your browser instead.';
   return http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://127.0.0.1');
     try {
       if (url.pathname.startsWith('/api/')) {
         const cors = corsHeaders(req, env);
         if (req.method === 'OPTIONS') { res.writeHead(204, { ...cors, 'Content-Length': '0' }); return res.end(); }
-        if (url.pathname === '/api/health' && req.method === 'GET') return sendJson(res, 200, { ok: true, pdf: true }, cors);
+        if (url.pathname === '/api/health' && req.method === 'GET') return sendJson(res, 200, { ok: true, pdf: pdfOn }, cors);
         if (url.pathname !== '/api/book' && url.pathname !== '/api/book.pdf') return sendJson(res, 404, { ok: false, error: 'not_found' }, cors);
         if (req.method !== 'POST') return sendJson(res, 405, { ok: false, error: 'method_not_allowed' }, { ...cors, Allow: 'POST, OPTIONS' });
         let data;
@@ -288,6 +292,7 @@ export function createServer({ env = process.env, renderPdf = defaultRenderPdf, 
           book.pages = book.pages.map((p, i) => ({ ...p, text: pages[i] }));
           book.source = 'anthropic';
         }
+        if (!pdfOn) return sendJson(res, 503, { ok: false, error: 'pdf_off', message: PDF_OFF }, cors);
         if (pdfJobs >= MAX_PDF_JOBS) return sendJson(res, 503, { ok: false, error: 'busy', message: 'The book printer is busy. Try again in a minute.' }, { ...cors, 'Retry-After': '30' });
         pdfJobs++;
         try {
@@ -311,8 +316,9 @@ export function createServer({ env = process.env, renderPdf = defaultRenderPdf, 
           return send(res, 400, 'text/html; charset=utf-8', renderFormHtml(raw, e.errors));
         }
         if (url.pathname === '/book') {
-          return send(res, 200, 'text/html; charset=utf-8', renderBookHtml(book, { pdfHref: `/book.pdf?${url.searchParams}`, formHref: '/' }));
+          return send(res, 200, 'text/html; charset=utf-8', renderBookHtml(book, { pdfHref: pdfOn ? `/book.pdf?${url.searchParams}` : undefined, formHref: '/' }));
         }
+        if (!pdfOn) return send(res, 503, 'text/plain; charset=utf-8', PDF_OFF);
         if (pdfJobs >= MAX_PDF_JOBS) return send(res, 503, 'text/plain; charset=utf-8', 'The book printer is busy. Try again in a minute.', { 'Retry-After': '30' });
         pdfJobs++;
         try {

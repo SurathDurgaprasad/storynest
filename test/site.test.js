@@ -57,11 +57,11 @@ test('every element app.js looks up exists in index.html, and the preview frame 
   assert.match(html, /<iframe id="preview"[^>]*sandbox=""/);
 });
 
-test('CSP: the page may talk only to itself and a story server on Hugging Face Spaces or localhost; meta and _headers agree', () => {
+test('CSP: the page may talk only to itself and a story server on Render or localhost; meta and _headers agree', () => {
   const headers = fs.readFileSync(path.join(out, '_headers'), 'utf8');
   const meta = html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
   for (const csp of [headers, meta]) {
-    assert.match(csp, /connect-src 'self' https:\/\/\*\.hf\.space http:\/\/127\.0\.0\.1:5178 http:\/\/localhost:5178;/);
+    assert.match(csp, /connect-src 'self' https:\/\/\*\.onrender\.com http:\/\/127\.0\.0\.1:5178 http:\/\/localhost:5178;/);
     assert.match(csp, /script-src 'self';/);
     assert.match(csp, /form-action 'none'/);
   }
