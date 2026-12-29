@@ -1,0 +1,26 @@
+# Runs the full test suite, including the Chromium rendering tests, on every pull request
+# and push to main. Free on GitHub-hosted runners for public repositories.
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Chromium for the rendering tests
+        run: npx playwright install --with-deps chromium
+      - run: npm test
