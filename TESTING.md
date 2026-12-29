@@ -108,3 +108,9 @@ Command: `npm test` on Windows 11, Node v24.15.0, Playwright 1.62.0 (Chromium 12
   after `page.pdf()`. `src/pdf.js` therefore waits 8 s and then ends the
   Chromium process tree with `taskkill`. This works, but it is a workaround.
 - No automated visual-regression test; illustrations were reviewed by eye.
+
+## Run on Linux with packages installed (2026-12-29)
+
+Node 24.24, Python 3.13, on a cloud machine with each project's listed packages installed.
+
+`npm ci`, then `npm test`: 85 tests, 76 passed. The 9 failures are the PDF, preview and local-server tests, which need Playwright Chromium; browser downloads are blocked on that machine.
