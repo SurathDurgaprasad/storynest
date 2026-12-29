@@ -20,6 +20,11 @@ English, Telugu or Hindi. You get an HTML preview and a print-ready PDF
 
 Sample books (one per language, invented names) are in [examples/](examples/).
 
+There is also a **shop page** (`web/`, carried over from the cloud build) that can be put online as a static
+site: sample books, a "make a book" form whose preview is drawn **in the browser with this same engine**,
+prices and a privacy note. It takes no payment and sends nothing. See "Shop page" below and
+[DEPLOY.md](DEPLOY.md).
+
 ## Setup
 
 Requirements: Windows 11 (or any OS with Node), Node 24. Everything installs
@@ -31,8 +36,9 @@ npm install
 ```
 
 PDF rendering uses Playwright's Chromium. The project pins `playwright@1.62.0`,
-which uses Chromium revision 1234; if that browser is already in
-`%LOCALAPPDATA%\ms-playwright` nothing is downloaded. Otherwise run
+which uses Chromium revision 1234; if that browser is already in the Playwright
+cache (`%LOCALAPPDATA%\ms-playwright` on Windows, `~/.cache/ms-playwright` on
+Linux, `~/Library/Caches/ms-playwright` on macOS) nothing is downloaded. Otherwise run
 `npx playwright install chromium` once.
 
 No Python is needed (the project chose Node; no `.venv` is created).
@@ -43,6 +49,12 @@ No Python is needed (the project chose Node; no `.venv` is created).
 
 ```powershell
 npm run build -- --name Mira --age 5 --pronoun she --animal fox --colour teal `
+  --city Puddlewick --theme kindness --language en --out out/mira
+```
+
+```sh
+# Linux / macOS
+npm run build -- --name Mira --age 5 --pronoun she --animal fox --colour teal \
   --city Puddlewick --theme kindness --language en --out out/mira
 ```
 
@@ -73,6 +85,20 @@ Open http://127.0.0.1:5178/ and fill in the form. The server binds to
 127.0.0.1 only, stores nothing and regenerates the book on each request
 (`/book?...` preview, `/book.pdf?...` download). Stop it with Ctrl+C.
 
+### Shop page (static site)
+
+```sh
+npm run site:serve        # = node scripts/build-site.js --serve, http://127.0.0.1:5179/
+```
+
+`scripts/build-site.js` copies `web/`, the browser-safe engine files from `src/` (everything except
+`cli.js`, `pdf.js` and `server.js`) and the sample books into `site/` (gitignored), checks that every import
+reachable from `web/app.js` exists there and needs no Node module or npm package, and optionally serves it on
+127.0.0.1. It needs no `npm install`. The page builds the book with `generateBook` + `renderBookHtml` (template
+text only, no network) and shows it in a sandboxed frame; `web/_headers` forbids the page from sending data
+anywhere. PDFs still come from the CLI or the local server. Prices shown (from the cloud build): Storybook PDF
+₹299 (ready), Illustrated keepsake ₹699, Narrated storybook ₹999, Animated birthday story ₹1,999 (planned).
+
 ### Other scripts
 
 | Command | What it does |
@@ -80,6 +106,7 @@ Open http://127.0.0.1:5178/ and fill in the form. The server binds to
 | `npm test` | full test suite (see [TESTING.md](TESTING.md)) |
 | `npm run examples` | rebuilds the three sample books in `examples/` |
 | `npm run native-review` | regenerates `NATIVE_REVIEW.md` from the templates |
+| `npm run site` | builds the static shop site into `site/` |
 
 ## Environment variables
 
@@ -135,11 +162,15 @@ src/
   art.js             SVG illustrations: 10 scenes, 7 poses, 6 animals, cover
   render.js          HTML for the preview and for print (escapes every string)
   pdf.js             Playwright Chromium HTML -> PDF, safe browser shutdown
+  labels.js          form labels shared by server.js and the shop page
   cli.js             command line
   server.js          local form and preview server (127.0.0.1)
+web/                 shop page: index.html, app.js, styles.css, _headers,
+                     lib/preview.js (engine in the browser), lib/products.js (prices)
 scripts/
   build-examples.js  writes examples/
   native-review.js   writes NATIVE_REVIEW.md
+  build-site.js      builds site/ for static hosting (wrangler.toml runs it)
 test/                node:test suites (see TESTING.md)
 ```
 
@@ -161,3 +192,23 @@ syntax, and the validator rejects `{ } |` and markup characters anyway.
 - Other characters are referred to by name, never by pronoun, so the child's
   pronoun is the only one in each book (this is what the consistency tests check).
 - Skin tone and hair style are chosen from the name hash, not from the pronoun.
+
+## Not carried over from the cloud build
+
+The cloud build (`main` history) had a different story engine: one story, "*Name* and the Lost Moon" with
+Chanda Mama and Chinni the squirrel, interest-driven adventures, skin tone and hair choices, its own Telugu
+and Hindi text, a WeasyPrint (Python) PDF pipeline, a Python Claude story writer, Baloo fonts and a duplicate
+copy of the site under `deploy/`. These were left out because they are a second implementation of what this
+codebase does (templates, SVG art, Playwright PDF, Anthropic provider) with their own unreviewed
+Telugu/Hindi strings. The Lost Moon story would make a good fourth theme later; it needs new templates in
+three languages, its scenes, and a native review.
+
+## To go live (from the cloud build's plan)
+
+1. Proofread the Telugu and Hindi text with native speakers (NATIVE_REVIEW.md).
+2. Put the shop page online (DEPLOY.md), plus a small backend that runs the PDF build per order.
+3. Payments (for example Razorpay) with GST invoicing, and order email.
+4. Optional: a Claude API account for fresh story text (the templates work without it).
+5. Privacy policy, terms and refund policy, with verifiable parental consent at checkout (India's DPDP Act asks
+   for it for under-18 data; have a lawyer check the policy).
+6. Then the planned tiers: keepsake, narration, animated birthday story.

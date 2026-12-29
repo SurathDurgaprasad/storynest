@@ -4,7 +4,7 @@
 
 ```powershell
 npm install
-npm test
+npm test            # 9 files, 85 tests
 ```
 
 `npm test` runs `node --test --test-reporter=spec "test/**/*.test.js"` (Node's
@@ -25,6 +25,7 @@ port, and PDF rendering aborts every network request.
 | `test/provider.test.js` | 11 | templates by default, LLM only with `STORYNEST_PROVIDER=anthropic` **and** a key, prompt carries age, pronouns and the default model, valid LLM pages used with template scenes, fallback to templates on wrong page count, unsafe words, markup, missing name, refusal, thrown error |
 | `test/pdf.test.js` | 7 | **PDF has exactly 11 pages (cover + 10) in English, Telugu and Hindi** (checked with pdf-lib), Telugu and Hindi PDFs embed a Nirmala/Noto font, **Telugu and Devanagari conjuncts shape** (క్ష and क्ष are narrower than their parts drawn separately), all three language previews lay out 10 pages of text |
 | `test/cli-server.test.js` | 4 | CLI flag parsing, CLI writes HTML + an 11-page PDF, CLI rejects bad input with exit code 2 and writes nothing, local server: form, preview with banner and PDF link, 11-page PDF download, escaped 400 page for bad input, 404 |
+| `test/site.test.js` | 6 | the static shop site built by `scripts/build-site.js`: contents, browser-safe import graph, in-browser preview in all three languages, field errors, page elements, sandboxed preview, CSP, prices |
 | `test/native-review.test.js` | 3 | every Telugu/Hindi string has an id and English meaning, NATIVE_REVIEW.md matches the templates exactly, every string has a row marked "needs native-speaker review" |
 
 The pronoun tests were checked against deliberate breakage: shifting the
@@ -32,7 +33,30 @@ pronoun branch index made the Telugu, Hindi and branch tests fail, and giving
 "they" the verb "was" and possessive "his" made both English pronoun tests fail.
 Both changes were reverted.
 
-## Latest run (2026-12-27)
+## Run on 2026-12-29 (after merging the cloud build's shop page)
+
+Linux, Node v22.24.0, **no `node_modules`** (installs were not allowed in that session) and no Chromium.
+
+| File | Tests | Result |
+| --- | --- | --- |
+| `test/sanitize.test.js` | 19 | 19 passed |
+| `test/story.test.js` | 17 | 17 passed |
+| `test/render.test.js` | 9 | 9 passed |
+| `test/provider.test.js` | 11 | 11 passed |
+| `test/native-review.test.js` | 3 | 3 passed |
+| `test/site.test.js` (new) | 6 | 6 passed: the built site has the page, the browser-safe engine and the sample books but no `cli.js`/`pdf.js`/`server.js`; the import check catches `node:` imports and missing files; the in-browser preview makes a 10-page book with 11 SVGs in English, Telugu and Hindi (draft banner only for Telugu/Hindi, no scripts); bad input gives field errors; every element `web/app.js` uses exists and the preview frame is sandboxed; the CSP forbids sending data; the carried-over prices |
+| `test/art.test.js` | 9 | **not run**: needs `fast-xml-validator` and `fast-xml-parser` |
+| `test/pdf.test.js` | 7 | **not run**: needs `pdf-lib` and Playwright's Chromium |
+| `test/cli-server.test.js` | 4 | **not run**: needs `pdf-lib` and Playwright's Chromium |
+
+**65 of 85 tests run, 65 passed.** Run the full `npm test` (85 tests) after `npm install` with Chromium.
+
+Manual checks: `node scripts/build-site.js --serve` served the page, its modules, the sample books and the CSP
+header; `src/pdf.js` and paths outside `site/` gave 404. The local server (`src/server.js`) was started with a
+stub in place of Playwright: the form shows the shared labels, `/book` in Telugu returned 11 SVGs with the
+draft banner, and bad input returned 400. The shop page was not opened in a real browser (no Chromium).
+
+## Earlier run (2026-12-27)
 
 Command: `npm test` on Windows 11, Node v24.15.0, Playwright 1.62.0 (Chromium 1234).
 
