@@ -1,8 +1,8 @@
 {
   "name": "storynest",
   "version": "1.0.0",
-  "description": "Personalised 10-page picture book generator (English, Telugu, Hindi)",
-  "main": "src/index.js",
+  "description": "Free, open-source personalised picture book maker (English, Telugu, Hindi)",
+  "main": "src/server.js",
   "scripts": {
     "test": "node --test --test-reporter=spec \"test/**/*.test.js\"",
     "build": "node src/cli.js",
@@ -12,7 +12,7 @@
     "site": "node scripts/build-site.js",
     "site:serve": "node scripts/build-site.js --serve"
   },
-  "license": "UNLICENSED",
+  "license": "MIT",
   "type": "module",
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
@@ -23,5 +23,9 @@
     "fast-xml-parser": "^5.12.2",
     "fast-xml-validator": "^1.4.4"
   },
-  "private": true
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SurathDurgaprasad/storynest.git"
+  }
 }

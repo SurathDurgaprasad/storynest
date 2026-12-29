@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StoryNest: picture books starring your child</title>
-<meta name="claude:search" content="StoryNest's shop page for personalised picture books: a cover and ten illustrated pages starring a child, their favourite animal and colour, in English, Telugu or Hindi. The first screen is a bedroom window at night with the child's book resting in a twig nest; typing a name puts it on the cover. Below are sample books, a four-step form whose preview is drawn in the browser, prices in rupees and a privacy note.">
+<title>StoryNest: free picture books starring your child</title>
+<meta name="description" content="Make a free, personalised bedtime picture book: a cover and ten illustrated pages starring your child and their favourite animal, in English, Telugu or Hindi. Open source.">
+<meta name="claude:search" content="StoryNest, a free and open-source maker of personalised picture books: a cover and ten illustrated pages starring a child, their favourite animal and colour, in English, Telugu or Hindi. The first screen is a bedroom window at night with the child's book resting in a twig nest; typing a name puts it on the cover. Below are sample books, a four-step form whose preview is drawn in the browser, downloads, an optional Claude API key of the visitor's own, a free and open-source section and a privacy note.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.hf.space http://127.0.0.1:5178 http://localhost:5178; frame-src 'self'; base-uri 'self'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="styles.css">
@@ -21,8 +23,9 @@
     <nav aria-label="Sections">
       <a href="#samples">Sample<span class="opt"> books</span></a>
       <a href="#make">Make a book</a>
-      <a href="#prices" class="opt">Prices</a>
+      <a href="#free" class="opt">Free &amp; open</a>
       <a href="#privacy" class="opt">Privacy</a>
+      <button type="button" class="keychip" id="key-open" aria-haspopup="dialog" data-mode="template"><span class="keydot" aria-hidden="true"></span><span id="key-chip-text">Template mode</span><span class="vh">: Claude API key settings</span></button>
     </nav>
   </div>
 </header>
@@ -31,7 +34,7 @@
   <div class="hero-in">
     <div class="hero-copy">
       <h1 id="hero-h">A bedtime picture book where your child is the hero</h1>
-      <p class="lede">Ten illustrated pages and a cover, starring your child and their favourite animal, in English, Telugu or Hindi. Every picture is drawn by StoryNest; no photos are needed.</p>
+      <p class="lede">Ten illustrated pages and a cover, starring your child and their favourite animal, in English, Telugu or Hindi. Every picture is drawn by StoryNest; no photos are needed. Free to make, keep and print.</p>
       <form class="hero-form" id="hero-form" novalidate>
         <label for="hero-name">Type your child’s first name</label>
         <div class="hero-row">
@@ -164,7 +167,7 @@
 
     <div class="make-main">
       <h2 id="make-h">Make a book</h2>
-      <p class="note">Four small steps, about a minute. The preview is made here in your browser. Nothing you type leaves this page.</p>
+      <p class="note">Four small steps, about a minute. The book is made here in your browser. Nothing you type leaves this page unless you ask Claude to write the story.</p>
       <div class="summary" id="summary" role="alert" tabindex="-1" hidden>Some answers need a change before the book can be made. They are marked below.</div>
       <form id="book-form" novalidate>
         <fieldset>
@@ -208,7 +211,12 @@
             <p class="error" id="language-error"></p></div>
         </fieldset>
 
-        <div class="actions"><button type="submit" class="btn rose big">Preview my book</button></div>
+        <div class="writer" id="writer" data-mode="template">
+          <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 32 L26 14 L30 18 L12 36 L6 36Z" fill="var(--moon)" stroke="var(--lapis)" stroke-width="2.4" stroke-linejoin="round"/><path d="M26 14 L29 6 L34 11 L30 18" fill="var(--rose)" stroke="var(--lapis)" stroke-width="2.4" stroke-linejoin="round"/><circle cx="33" cy="30" r="2.2" fill="var(--rose)"/><circle cx="9" cy="12" r="1.8" fill="var(--rose)"/></svg>
+          <p id="writer-status">Template mode: add your Claude key for AI-written results.</p>
+          <button type="button" class="btn ghost small" id="writer-key" aria-haspopup="dialog">Add your Claude key</button>
+        </div>
+        <div class="actions"><button type="submit" class="btn rose big" id="make-btn">Make my book</button><p class="status" id="make-status" role="status"></p></div>
       </form>
     </div>
   </div>
@@ -219,24 +227,58 @@
       <p class="note">Scroll inside the book to read all ten pages.</p>
       <iframe id="preview" title="Book preview" sandbox="" referrerpolicy="no-referrer"></iframe>
     </div>
-    <div class="slip" id="order">
+    <div class="slip" id="keep">
       <div class="slip-row">
-        <p class="slip-what"><b>Storybook PDF</b> <span class="slip-price" id="pdf-price"></span></p>
+        <div class="slip-what">
+          <b>Your book is ready</b>
+          <p id="keep-sub">Free to keep, print and share.</p>
+        </div>
         <div class="slip-actions">
-          <button type="button" class="btn rose" id="request">Request this book</button>
+          <button type="button" class="btn rose" id="download-pdf" hidden>Download PDF</button>
+          <button type="button" class="btn rose" id="print-book">Print or save as PDF</button>
+          <button type="button" class="btn ghost" id="download-html">Download book</button>
           <a class="btn ghost" href="#make">Change something</a>
         </div>
       </div>
-      <p class="status" id="request-status" role="status"></p>
+      <p class="status" id="keep-status" role="status"></p>
     </div>
+    <iframe id="print-frame" class="print-frame" title="Book prepared for printing" sandbox="allow-same-origin allow-modals" tabindex="-1" aria-hidden="true"></iframe>
   </div>
 </section>
 
-<section id="prices" class="pricing" aria-labelledby="prices-h">
+<section id="free" class="free" aria-labelledby="free-h">
   <div class="wrap">
-    <h2 id="prices-h">Prices</h2>
-    <p class="note">One story, four ways to have it. Only the PDF is ready today; the outlined books are planned for launch.</p>
-    <ul class="shelf" id="tiers"></ul>
+    <div class="free-head">
+      <div>
+        <h2 id="free-h">Free to make, free to keep</h2>
+        <p class="note">StoryNest is open source under the MIT licence. Make as many books as you like, download them and print them at home. No account, no sign-up.</p>
+      </div>
+      <a class="btn rose" id="star" href="https://github.com/SurathDurgaprasad/storynest"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" fill="currentColor"/></svg>Star StoryNest on GitHub</a>
+    </div>
+    <ul class="shelf">
+      <li class="vol lead">
+        <h3>Every book, free</h3>
+        <p>The cover and all ten illustrated pages, in English, Telugu or Hindi. Download it, print it or save it as a PDF.</p>
+        <a class="vol-link" href="#make">Make a book</a>
+      </li>
+      <li class="vol">
+        <h3>Bring your own Claude key</h3>
+        <p>Add your own Anthropic API key and Claude writes fresh story text, checked for young readers before it is used. Without a key, StoryNest's own stories are used.</p>
+        <button type="button" class="vol-link" id="free-key" aria-haspopup="dialog">Add your Claude key</button>
+      </li>
+      <li class="vol">
+        <h3>Run it yourself in 2 minutes</h3>
+        <p>All you need is Node.</p>
+        <pre><code>git clone https://github.com/SurathDurgaprasad/storynest
+cd storynest
+node scripts/build-site.js --serve</code></pre>
+      </li>
+      <li class="vol">
+        <h3>Help it grow</h3>
+        <p>Proofread the Telugu and Hindi text, write a new theme or draw another animal.</p>
+        <a class="vol-link" href="https://github.com/SurathDurgaprasad/storynest/blob/main/CONTRIBUTING.md">How to contribute</a>
+      </li>
+    </ul>
   </div>
 </section>
 
@@ -245,13 +287,42 @@
     <h2 id="privacy-h">What we keep about your child</h2>
     <ul>
       <li><svg viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14h24l8 8-8 8H6z"/><circle cx="29" cy="22" r="2.4"/><path d="M11 22h10"/></svg><p><b>Only what the book needs.</b> A first name, age, the pronoun for the story, a favourite animal and colour, and an optional home town (a made-up one is fine). We ask for no surname, birthday, school, address or photo.</p></li>
-      <li><svg viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="9" width="32" height="26" rx="4"/><path d="M6 16h32"/><rect x="17" y="24" width="10" height="7" rx="1.5"/><path d="M19 24v-2a3 3 0 0 1 6 0v2"/></svg><p><b>Nothing leaves this page.</b> The preview is drawn in your browser; this page sends no data anywhere.</p></li>
-      <li><svg viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="9" width="30" height="28" rx="4"/><path d="M7 17h30M15 5v8M29 5v8M17 27l4 4 7-8"/></svg><p><b>Deleted after delivery.</b> The plan for launch is to remove each order 30 days after the book is delivered. Your copy of the PDF is yours.</p></li>
-      <li><svg viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 5l14 5v10c0 9-6 16-14 19C14 36 8 29 8 20V10z"/><path d="M16 21l4 4 8-9"/></svg><p><b>Never used to train AI.</b> When a story is written with Claude, only the fields above are sent, through the Claude API, which does not train on business customers' data by default.</p></li>
+      <li><svg viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="9" width="32" height="26" rx="4"/><path d="M6 16h32"/><rect x="17" y="24" width="10" height="7" rx="1.5"/><path d="M19 24v-2a3 3 0 0 1 6 0v2"/></svg><p><b>Made in your browser.</b> Without a Claude key, the book is drawn here and nothing is sent anywhere.</p></li>
+      <li><svg viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="9" width="30" height="28" rx="4"/><path d="M7 17h30M15 5v8M29 5v8M17 27l4 4 7-8"/></svg><p><b>Nothing is kept.</b> StoryNest has no accounts and no database. A book exists only in your browser and in the files you download.</p></li>
+      <li><svg viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 5l14 5v10c0 9-6 16-14 19C14 36 8 29 8 20V10z"/><path d="M16 21l4 4 8-9"/></svg><p><b>Your key, your request.</b> When you add your own Claude key, only the story fields above and your key go to the story server, which passes them to the Claude API for that one book and keeps neither. Your key stays in this browser.</p></li>
     </ul>
   </div>
 </section>
 </main>
-<footer class="foot"><div class="wrap"><p>StoryNest. The stories and every illustration are original; sample names and towns are invented. Telugu and Hindi text is awaiting a native speaker's proofread.</p></div></footer>
+<footer class="foot"><div class="wrap"><p>StoryNest is free and open source (MIT licence). <a href="https://github.com/SurathDurgaprasad/storynest">Source code on GitHub</a>. The stories and every illustration are original; sample names and towns are invented. Telugu and Hindi text is awaiting a native speaker's proofread.</p></div></footer>
+
+<dialog id="key-dialog" class="keybox" aria-labelledby="key-h" aria-describedby="key-desc">
+  <form id="key-form" novalidate>
+    <div class="keybox-head">
+      <h2 id="key-h">Your Claude API key</h2>
+      <p class="key-state" id="key-state" data-mode="template"><span class="keydot" aria-hidden="true"></span><span id="key-state-text">Template mode</span></p>
+    </div>
+    <p id="key-desc">With your own key, Claude writes fresh story text for each book. Without one, StoryNest's own stories are used.</p>
+    <div class="field">
+      <label for="key-input">Claude API key</label>
+      <input type="password" id="key-input" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="key-help key-error">
+      <p class="hint" id="key-help"><a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener noreferrer">Get a key at https://platform.claude.com/settings/keys</a></p>
+      <p class="error" id="key-error"></p>
+    </div>
+    <label class="check"><input type="checkbox" id="key-remember"><span>Remember on this device</span></label>
+    <p class="hint check-hint">Left unticked, the key is forgotten when you close this tab.</p>
+    <div class="key-note">
+      <p>Your key stays in this browser. It is sent only with your own AI requests and is never stored on our server.</p>
+      <p>Stories written with your key are billed to your own Anthropic account.</p>
+      <p id="key-server" hidden>This copy of StoryNest has no story server connected yet, so books use the templates even with a key. The README explains how to connect one.</p>
+    </div>
+    <p class="status" id="key-status" role="status"></p>
+    <div class="key-actions">
+      <button type="submit" class="btn rose" id="key-save">Save key</button>
+      <button type="button" class="btn ghost" id="key-remove">Remove key</button>
+      <button type="button" class="btn ghost" id="key-close">Close</button>
+    </div>
+  </form>
+</dialog>
 </body>
 </html>

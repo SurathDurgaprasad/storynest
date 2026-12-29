@@ -1,6 +1,9 @@
 // Optional LLM story provider using the official Anthropic SDK.
-// Only used when STORYNEST_PROVIDER=anthropic and ANTHROPIC_API_KEY are set.
-// Tests inject a fake client, so the test suite never touches the network.
+// Two ways in:
+//   - the CLI (and a self-hosted server with USE_SERVER_KEY=1) reads ANTHROPIC_API_KEY from the environment;
+//   - the web API passes the visitor's own key (header X-Anthropic-Key) as `apiKey`, for that one request.
+// The key is handed to the SDK and nothing else: it is never logged, stored or returned.
+// Tests inject a fake client (or a client factory), so the test suite never touches the network.
 
 import { THEME_TEMPLATES, LANGUAGE_NAMES, ANIMAL_NAMES, COLOUR_NAMES } from '../templates/index.js';
 
@@ -37,11 +40,16 @@ function parsePages(text) {
   }
 }
 
-export function createAnthropicProvider({ client, model = DEFAULT_MODEL } = {}) {
+export function createAnthropicProvider({ client, model = DEFAULT_MODEL, apiKey, clientFactory } = {}) {
   async function getClient() {
     if (client) return client;
+    if (clientFactory) {
+      client = await clientFactory({ apiKey });
+      return client;
+    }
     const { default: Anthropic } = await import('@anthropic-ai/sdk');
-    client = new Anthropic(); // reads ANTHROPIC_API_KEY from the environment
+    // With apiKey: the visitor's key for this request only. Without: ANTHROPIC_API_KEY from the environment.
+    client = apiKey ? new Anthropic({ apiKey, maxRetries: 1 }) : new Anthropic();
     return client;
   }
 
