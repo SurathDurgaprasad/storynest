@@ -1,4 +1,4 @@
-/* StoryNest shop page: a bedroom window at bedtime. Dusk blues, rose and moon yellow, rounded storybook type.
+/* StoryNest story maker: a bedroom window at bedtime. Dusk blues, rose and moon yellow, rounded storybook type.
    Fonts are local only (the CSP allows font-src 'self'): the rounded faces are used when installed, then
    system faces. Telugu and Devanagari use the same stacks as the books (src/render.js). */
 :root {
@@ -61,7 +61,17 @@ a { color: inherit; text-underline-offset: 3px; }
 .btn.ghost { border-color: var(--line); color: var(--ink); }
 .btn.ghost:hover { border-color: var(--accent); }
 .btn.big { min-height: 56px; font-size: 20px; padding: 8px 30px; }
+.btn.small { min-height: 44px; font-size: 16px; padding: 4px 16px; }
 .btn[disabled] { opacity: 0.45; cursor: default; }
+.btn[aria-busy="true"] { cursor: progress; opacity: 0.8; }
+.btn svg { flex: none; }
+
+/* Claude key chip in the header: a small moon that lights up when the visitor's key is in use */
+.keychip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-left: 6px; padding: 0 14px 0 10px; border-radius: 999px; border: 2px solid rgba(255, 255, 255, 0.28); background: none; color: #E9E7F8; font: 700 15px var(--body); cursor: pointer; }
+.keychip:hover { border-color: var(--moon); }
+.keydot { flex: none; width: 14px; height: 14px; border-radius: 50%; background: transparent; box-shadow: inset 0 0 0 2px currentColor; }
+[data-mode="claude"] .keydot { background: var(--moon); box-shadow: 0 0 0 3px rgba(255, 243, 207, 0.25), 0 0 12px rgba(255, 243, 207, 0.8); }
+[data-mode="no-server"] .keydot { background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
 
 /* hero: a bedroom window at bedtime, the child's book in a nest on the sill */
 .hero { position: relative; background-color: var(--lapis); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%23FFF3CF' opacity='.13'%3E%3Cpath d='M20 14l2 5 5 2-5 2-2 5-2-5-5-2 5-2z'/%3E%3Ccircle cx='86' cy='40' r='2'/%3E%3Ccircle cx='54' cy='96' r='1.6'/%3E%3Cpath d='M98 88l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z'/%3E%3C/g%3E%3C/svg%3E"); color: #FFFFFF; overflow: hidden; }
@@ -164,6 +174,15 @@ div[aria-invalid="true"] { outline: 2px dashed var(--bad); outline-offset: 4px; 
 .theme input:checked + span::after { position: absolute; top: 18px; right: 18px; margin: 0; }
 .note.draft { margin: 12px 0 0; padding: 4px 0 4px 12px; border-left: 4px solid var(--rose); font-size: 15px; }
 .actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 4px 0 0 58px; }
+.actions .status { margin: 0; max-width: 40ch; color: var(--soft); }
+
+/* who writes the words: templates or Claude with the visitor's key */
+.writer { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 6px 14px; margin: 0 0 22px 58px; padding: 12px 14px; border-radius: 16px; border: 2px dashed var(--line); background: var(--panel); }
+.writer svg { width: 40px; height: 40px; }
+.writer p { margin: 0; font-size: 15px; font-weight: 700; }
+.writer[data-mode="claude"] { border-style: solid; border-color: var(--blue); background: var(--lapis); color: #FFFFFF; }
+.writer[data-mode="claude"] .btn.ghost { color: #FFFFFF; border-color: rgba(255, 255, 255, 0.35); }
+.writer[data-mode="claude"] :focus-visible { outline-color: var(--moon); }
 
 .side { position: sticky; top: 88px; grid-column: 2; grid-row: 1; }
 .mini { display: grid; gap: 14px; justify-items: center; text-align: center; }
@@ -172,7 +191,7 @@ div[aria-invalid="true"] { outline: 2px dashed var(--bad); outline-offset: 4px; 
 .mini .cap { font-family: var(--display); font-weight: 800; font-size: 19px; }
 #mini-sum { color: var(--soft); }
 
-/* the preview: the book on a night-blue table, then the order slip */
+/* the preview: the book on a night-blue table, then the slip with the downloads */
 #preview-wrap { margin-top: 40px; }
 .stage { padding: 22px 22px 26px; border-radius: 28px; background: var(--lapis); color: #FFFFFF; }
 .stage h3 { color: var(--moon); font-size: 26px; margin: 0 0 4px; }
@@ -182,28 +201,51 @@ div[aria-invalid="true"] { outline: 2px dashed var(--bad); outline-offset: 4px; 
 .slip { max-width: 720px; margin: 26px auto 0; padding: 22px 24px; border-radius: 20px; background: var(--field); border: 2px solid var(--line); }
 .slip.done { border: 3px solid var(--neem); }
 .slip-row { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; justify-content: space-between; }
-.slip-what { margin: 0; font-size: 18px; }
-.slip-what b { font-family: var(--display); font-size: 21px; }
-.slip-price { font-family: var(--display); font-weight: 800; font-size: 26px; margin-left: 6px; color: var(--accent); }
+.slip-what b { font-family: var(--display); font-size: 23px; }
+.slip-what p { margin: 2px 0 0; color: var(--soft); font-size: 16px; }
+.print-frame { position: fixed; right: 0; bottom: 0; width: 1px; height: 1px; border: 0; opacity: 0; pointer-events: none; }
 .slip-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .status { font-weight: 700; margin: 12px 0 0; }
 .status:empty { display: none; }
 .slip.done .status { color: light-dark(#1F6B52, #8FE0BF); }
 
-/* prices on a bookshelf */
-.pricing { padding: 64px 0; background: var(--panel); }
-.shelf { list-style: none; margin: 22px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; align-items: end; padding: 0 8px; border-bottom: 16px solid #8C5634; border-radius: 0 0 6px 6px; }
-.tier { position: relative; padding: 20px 18px 20px 32px; border-radius: 4px 16px 4px 4px; border: 2px dashed var(--line); border-bottom: 0; min-height: 250px; display: flex; flex-direction: column; }
-.tier::before { content: ""; position: absolute; left: 8px; top: 10px; bottom: 10px; width: 6px; border-radius: 3px; background: var(--line); }
-.tier.ready { background: var(--lapis); color: #FFFFFF; border: 2px solid var(--blue); border-bottom: 0; min-height: 290px; }
-.tier.ready::before { background: var(--rose); }
-.tier h3 { font-size: 20px; margin-bottom: 6px; }
-.tier .price { font-family: var(--display); font-size: clamp(34px, 3.6vw, 46px); font-weight: 800; line-height: 1; margin: 4px 0 12px; }
-.tier p { font-size: 16px; color: var(--soft); }
-.tier .what { flex: 1; }
-.tier.ready p { color: #E2E1F6; }
-.tier .state { font-size: 15px; font-weight: 700; margin: 0; }
-.tier.ready .state { color: var(--moon); }
+/* free and open source: four books standing on the wooden shelf */
+.free { padding: 64px 0; background: var(--panel); }
+.free-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 32px; }
+.free-head .note { margin: 0; }
+.shelf { list-style: none; margin: 26px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; align-items: end; padding: 0 8px; border-bottom: 16px solid #8C5634; border-radius: 0 0 6px 6px; }
+.vol { position: relative; padding: 20px 18px 20px 32px; border-radius: 4px 16px 4px 4px; border: 2px solid var(--line); border-bottom: 0; background: var(--field); min-height: 250px; display: flex; flex-direction: column; }
+.vol::before { content: ""; position: absolute; left: 8px; top: 10px; bottom: 10px; width: 6px; border-radius: 3px; background: var(--rose); }
+.vol:nth-child(2) { min-height: 280px; }
+.vol:nth-child(3) { min-height: 300px; }
+.vol.lead { background: var(--lapis); color: #FFFFFF; border-color: var(--blue); min-height: 290px; }
+.vol.lead::before { background: var(--moon); }
+.vol h3 { font-size: 21px; margin-bottom: 8px; }
+.vol p { font-size: 16px; color: var(--soft); }
+.vol.lead p { color: #E2E1F6; }
+.vol pre { margin: auto 0 0; padding: 12px; border-radius: 12px; background: var(--lapis); color: var(--moon); font: 13px/1.6 ui-monospace, "Cascadia Mono", Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.vol-link { margin-top: auto; align-self: start; display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; font: 800 17px var(--display); color: var(--accent); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.vol.lead .vol-link { color: var(--moon); }
+.vol.lead :focus-visible { outline-color: var(--moon); }
+
+/* the key dialog: a night-sky card */
+.keybox { width: min(560px, calc(100vw - 24px)); max-height: calc(100svh - 24px); padding: 0; border: 0; border-radius: 26px; background: var(--bg); color: var(--ink); box-shadow: var(--leaf), 0 30px 60px rgba(8, 10, 40, 0.5); overflow: auto; }
+.keybox::backdrop { background: rgba(21, 28, 68, 0.72); }
+.keybox form { padding: 0 0 22px; }
+.keybox-head { padding: 22px 24px 18px; margin-bottom: 18px; background-color: var(--lapis); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%23FFF3CF' opacity='.16'%3E%3Cpath d='M20 14l2 5 5 2-5 2-2 5-2-5-5-2 5-2z'/%3E%3Ccircle cx='86' cy='40' r='2'/%3E%3Ccircle cx='54' cy='96' r='1.6'/%3E%3C/g%3E%3C/svg%3E"); color: #FFFFFF; }
+.keybox h2 { font-size: 28px; margin: 0 0 8px; color: var(--moon); }
+.key-state { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-weight: 700; color: #E9E7F8; }
+.keybox form > :not(.keybox-head) { margin-left: 24px; margin-right: 24px; }
+.keybox input[type=password] { max-width: none; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 16px; }
+.keybox .hint a { color: var(--accent); font-weight: 700; overflow-wrap: anywhere; }
+.check { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 700; cursor: pointer; }
+.check input { width: 24px; height: 24px; margin: 0; accent-color: var(--lapis); }
+.check-hint { margin-top: -4px !important; margin-bottom: 16px !important; padding-left: 36px; }
+.key-note { padding: 12px 14px; border-left: 4px solid var(--rose); background: var(--panel); border-radius: 0 12px 12px 0; font-size: 15px; }
+.key-note p { margin: 0 0 6px; }
+.key-note p:last-child { margin: 0; }
+.keybox .status { margin-top: 12px; }
+.key-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 
 /* privacy */
 .privacy { padding: 64px 0; }
@@ -227,6 +269,7 @@ div[aria-invalid="true"] { outline: 2px dashed var(--bad); outline-offset: 4px; 
   .mini .cap { font-size: 16px; align-self: end; }
   #mini-sum { font-size: 14px; line-height: 1.4; align-self: start; }
   .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vol, .vol:nth-child(n), .vol.lead { min-height: 0; }
   .privacy-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 }
 @media (max-width: 640px) {
@@ -242,7 +285,12 @@ div[aria-invalid="true"] { outline: 2px dashed var(--bad); outline-offset: 4px; 
   .stage { padding: 16px 10px 12px; margin: 0 -10px; border-radius: 22px; }
   .stage h3, .stage .note { padding: 0 8px; }
   .shelf { grid-template-columns: minmax(0, 1fr); border-bottom-width: 12px; }
-  .tier, .tier.ready { min-height: 0; }
+  .writer { grid-template-columns: 32px minmax(0, 1fr); margin-left: 0; }
+  .writer svg { width: 32px; height: 32px; }
+  .writer .btn { grid-column: 1 / -1; justify-self: start; }
+  .keychip { margin-left: 0; padding: 0 10px; }
+  .key-actions .btn { flex: 1 1 100%; }
+  .keybox { width: 100vw; max-width: 100vw; max-height: 100svh; height: 100svh; border-radius: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
