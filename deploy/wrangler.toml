@@ -1,6 +1,0 @@
-# Cloudflare Workers with static assets: serves the StoryNest demo, no server code.
-name = "storynest"
-compatibility_date = "2026-12-01"
-
-[assets]
-directory = "./storynest-site"

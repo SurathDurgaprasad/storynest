@@ -1,0 +1,27 @@
+{
+  "name": "storynest",
+  "version": "1.0.0",
+  "description": "Personalised 10-page picture book generator (English, Telugu, Hindi)",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node --test --test-reporter=spec \"test/**/*.test.js\"",
+    "build": "node src/cli.js",
+    "examples": "node scripts/build-examples.js",
+    "native-review": "node scripts/native-review.js",
+    "serve": "node src/server.js",
+    "site": "node scripts/build-site.js",
+    "site:serve": "node scripts/build-site.js --serve"
+  },
+  "license": "UNLICENSED",
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "pdf-lib": "^1.17.1",
+    "playwright": "1.62.0"
+  },
+  "devDependencies": {
+    "fast-xml-parser": "^5.12.2",
+    "fast-xml-validator": "^1.4.4"
+  },
+  "private": true
+}
