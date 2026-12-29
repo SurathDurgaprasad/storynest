@@ -1,0 +1,15 @@
+.git
+.github
+node_modules
+site
+_site
+out
+output
+examples
+test
+web
+scripts
+hf-space
+*.md
+.env
+.env.*

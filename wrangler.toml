@@ -1,6 +1,6 @@
-# Cloudflare Workers static assets for the StoryNest shop page (carried over from the cloud build).
-# No server code: the page makes previews in the browser with the engine in src/.
-# This repo never runs `wrangler login` or `wrangler deploy`; the owner does (see DEPLOY.md).
+# Optional: Cloudflare Workers static assets (free plan) for the StoryNest story maker, as an alternative to
+# GitHub Pages (.github/workflows/pages.yml). No server code: the page builds books in the browser with the
+# engine in src/. This repo never runs `wrangler login` or `wrangler deploy`; see DEPLOY.md.
 name = "storynest"
 compatibility_date = "2026-12-01"
 

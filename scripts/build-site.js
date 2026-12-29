@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// Builds the static shop site into site/ (gitignored) for Cloudflare Workers static assets:
-//   web/            the shop page (index.html, app.js, lib/, styles.css, _headers)
+// Builds the static story maker into site/ (gitignored) for GitHub Pages or Cloudflare static assets:
+//   web/            the story maker (index.html, app.js, config.js, lib/, styles.css, _headers)
 //   src/ (subset)   the story engine, so the browser makes previews with the same code as the CLI
 //   examples/       the sample books (HTML, cover PNGs, PDFs)
 // Then checks that every static import reachable from app.js exists in site/ and is browser-safe
-// (no node: modules, no npm packages). No dependencies; wrangler.toml runs it as the build command.
+// (no node: modules, no npm packages). No dependencies; the Pages workflow and wrangler.toml run it.
 //   node scripts/build-site.js [--out site] [--serve [port]]
 import fs from 'node:fs';
 import path from 'node:path';
@@ -67,7 +67,7 @@ function serve(dir, port) {
     if (!file.startsWith(dir + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) { res.writeHead(404, headers); return res.end('Not found'); }
     res.writeHead(200, { ...headers, 'Content-Type': TYPES[path.extname(file)] ?? 'application/octet-stream' });
     res.end(fs.readFileSync(file));
-  }).listen(port, '127.0.0.1', () => console.log(`shop site on http://127.0.0.1:${port}/  (Ctrl+C to stop)`));
+  }).listen(port, '127.0.0.1', () => console.log(`story maker on http://127.0.0.1:${port}/  (Ctrl+C to stop)`));
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
