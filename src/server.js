@@ -99,7 +99,7 @@ button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 <header class="sky"><div class="wrap">
 <p class="brand">StoryNest</p>
 <h1>Make a picture book</h1>
-<p class="lede">Ten illustrated pages and a cover, starring your child and their favourite animal. Everything stays on this computer.</p>
+<p class="lede">Ten illustrated pages and a cover, starring your child and their favourite animal. Free, and nothing you type is stored.</p>
 </div></header>
 <main class="wrap">
 ${Object.keys(errors).length ? '<div class="summary" role="alert">Some answers need a change before the book can be made. They are marked below.</div>' : ''}

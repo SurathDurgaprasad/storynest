@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createServer, allowedOrigin, keyFromRequest } from '../src/server.js';
 
-const KEY = 'sk-ant-api03-TESTKEY-not-a-real-key-0123456789abcdef';
-const SERVER_KEY = 'sk-ant-api03-SERVERKEY-not-a-real-key-9876543210';
+const KEY = 'test-visitor-key-not-real-0123456789abcdef';
+const SERVER_KEY = 'test-server-key-not-real-9876543210';
 const PAGES_ORIGIN = 'https://surathdurgaprasad.github.io';
 const story = { name: 'Asha', age: '6', pronoun: 'she', animal: 'owl', colour: 'blue', city: 'Sunpatti', theme: 'courage', language: 'en' };
 const tenPages = (fn) => Array.from({ length: 10 }, (_, i) => fn(i));
@@ -154,7 +154,7 @@ test('the key never appears in responses, headers or logs, even when the API err
     });
   });
   for (const s of [...seen, output]) assert.equal(s.includes(KEY), false);
-  assert.equal(output.includes('sk-ant'), false);
+  assert.equal(output.includes('test-visitor-key'), false);
 });
 
 test('a malformed key is refused without echoing it', async () => {

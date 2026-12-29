@@ -118,22 +118,22 @@ test('key store: session by default, local when remembered, remove clears both',
   const session = mem(); const local = mem();
   const store = createKeyStore({ session, local });
   assert.equal(store.get(), '');
-  store.save('  sk-ant-example-key-for-tests-0001  ', false);
+  store.save('  example-key-for-tests-only-0001  ', false);
   assert.equal(session.m.size, 1); assert.equal(local.m.size, 0);
-  assert.equal(store.get(), 'sk-ant-example-key-for-tests-0001');
+  assert.equal(store.get(), 'example-key-for-tests-only-0001');
   assert.equal(store.remembered(), false);
-  store.save('sk-ant-example-key-for-tests-0002', true);
+  store.save('example-key-for-tests-only-0002', true);
   assert.equal(session.m.size, 0); assert.equal(local.m.size, 1);
   assert.equal(store.remembered(), true);
   store.forget();
   assert.equal(store.get(), ''); assert.equal(session.m.size + local.m.size, 0);
   const blocked = { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); }, removeItem() { throw new Error('blocked'); } };
   const fallback = createKeyStore({ session: blocked, local: blocked });
-  assert.equal(fallback.save('sk-ant-example-key-for-tests-0003', false), false);
-  assert.equal(fallback.get(), 'sk-ant-example-key-for-tests-0003');
+  assert.equal(fallback.save('example-key-for-tests-only-0003', false), false);
+  assert.equal(fallback.get(), 'example-key-for-tests-only-0003');
   assert.equal(checkKey(''), 'Paste your Claude API key first');
   assert.match(checkKey('has a space in it but is long'), /no spaces/);
-  assert.equal(checkKey('sk-ant-example-key-for-tests-0004'), '');
+  assert.equal(checkKey('example-key-for-tests-only-0004'), '');
 });
 
 test('story text from the server is used only when it passes the safety checks', async () => {

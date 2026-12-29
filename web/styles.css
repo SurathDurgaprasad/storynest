@@ -144,7 +144,7 @@ legend { display: flex; align-items: center; gap: 14px; font-size: 24px; font-we
 .field { margin-bottom: 20px; }
 .field > label, .lbl { display: block; font-weight: 700; margin-bottom: 6px; }
 .field > label b { font-weight: 400; color: var(--soft); }
-input[type=text], input[type=number] { width: 100%; max-width: 420px; min-height: 52px; padding: 0 16px; font: inherit; font-size: 18px; border-radius: 14px; border: 2px solid var(--line); background: var(--field); color: var(--ink); }
+input[type=text], input[type=number], input[type=password] { width: 100%; max-width: 420px; min-height: 52px; padding: 0 16px; font: inherit; font-size: 18px; border-radius: 14px; border: 2px solid var(--line); background: var(--field); color: var(--ink); }
 input[type=number] { max-width: 8rem; }
 .field input:focus { border-color: var(--accent); outline: none; }
 .field input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
